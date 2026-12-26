@@ -2079,13 +2079,12 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         y: offsetY + ny * dispH
       };
     }
-
-     function updateHotspotPosition() {
-    if (!lhHotspot) return;
-    const pos = imgToScreen(0.385, 0.462);
-    lhHotspot.style.left = pos.x + "px";
-    lhHotspot.style.top = pos.y + "px";
-  }
+    function updateHotspotPosition() {
+      if (!lhHotspot) return;
+      const pos = imgToScreen(0.398, 0.462);
+      lhHotspot.style.left = pos.x + "px";
+      lhHotspot.style.top = pos.y + "px";
+    }
 
     function initFx() {
       W = canvas.width = glCanvas.width = window.innerWidth;
@@ -2257,8 +2256,8 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         ], (tMod - slotDuration * 2) / slotDuration);
       }
 
-             // 4. Вращающийся луч ровно из фонаря маяка
-      const lantern = imgToScreen(0.395, 0.376);
+      // 4. Вращающийся луч ровно из фонаря маяка
+      const lantern = imgToScreen(0.402, 0.390);
       const beamAngle = Math.sin(time * 0.55) * 0.36 + 0.12;
       ctx.save();
       ctx.translate(lantern.x, lantern.y);
