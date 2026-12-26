@@ -1212,6 +1212,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isWedding = itemType === "wedding";
       const isCoffee = itemType === "coffee";
       const isGuitar = itemType === "guitar";
+      const c = document.getElementById("item-fx-canvas");
+      if (!c) return;
+      const ictx = c.getContext("2d");
+      const iw = (c.width = window.innerWidth);
+      const ih = (c.height = window.innerHeight);
+
       const guitarStars = Array.from({ length: 42 }, () => ({
         x: (Math.random() - 0.5) * iw * 0.72,
         y: (Math.random() - 0.5) * iw * 0.72,
@@ -1219,11 +1225,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         phase: Math.random() * Math.PI * 2,
         speed: 0.025 + Math.random() * 0.035
       }));
-      const c = document.getElementById("item-fx-canvas");
-      if (!c) return;
-      const ictx = c.getContext("2d");
-      const iw = (c.width = window.innerWidth);
-      const ih = (c.height = window.innerHeight);
 
       const bokeh = Array.from({ length: 24 }, () => ({
         x: Math.random() * iw,
@@ -1572,7 +1573,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         return buildSwipeDeckHTML("coffeeDeck");
       } else if (type === "caps") {
         return `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Якорь редких крышечек</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
-      }       } else if (type === "guitar") {
+      } else if (type === "guitar") {
         const gd = WORLD_DATA.guitarDeck;
         const notes = [
           { n: "E4", f: 329.63 },
