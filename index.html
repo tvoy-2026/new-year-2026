@@ -920,6 +920,23 @@
           }
         ]
       },
+            guitarDeck: {
+        intro: "Музыка всегда была твоей стихией, а в 2026 году твоя синяя гитара стала главным саундтреком наших уютных вечеров вдвоём.<span class='swipe-intro-lead'>Наш музыкальный 2026-й</span>",
+        slides: [
+          {
+            num: "6 струн и десятки уютных вечеров",
+            desc: "Когда ты берёшь в руки гитару, весь дом сразу наполняется особенным теплом, ради которого хочется отложить все дела"
+          },
+          {
+            num: "12+ новых мелодий и риффов",
+            desc: "От первых осторожных переборов и любимых аккордов до уверенных партий, которые я готова слушать бесконечно"
+          },
+          {
+            num: "Сыграй нашу мелодию",
+            isInteractiveGuitar: true
+          }
+        ]
+      },
       stats: [
         { num: "365", label: "Дней в движении" },
         { num: "20.08", label: "Главный день года" },
@@ -1194,6 +1211,14 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
          function startItemBackdropFX(itemType) {
       const isWedding = itemType === "wedding";
       const isCoffee = itemType === "coffee";
+      const isGuitar = itemType === "guitar";
+      const guitarStars = Array.from({ length: 42 }, () => ({
+        x: (Math.random() - 0.5) * iw * 0.72,
+        y: (Math.random() - 0.5) * iw * 0.72,
+        r: 0.7 + Math.random() * 1.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.025 + Math.random() * 0.035
+      }));
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -1351,6 +1376,149 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
               ictx.fill();
             }
           });
+                  } else if (isGuitar) {
+          // 1. Тёплый деревянный интерьер резонаторного корпуса гитары (кедр / ель)
+          const woodBg = ictx.createRadialGradient(iw * 0.5, ih * 0.45, 30, iw * 0.5, ih * 0.5, ih * 0.85);
+          woodBg.addColorStop(0, "#754322");
+          woodBg.addColorStop(0.45, "#472511");
+          woodBg.addColorStop(0.82, "#261207");
+          woodBg.addColorStop(1, "#120703");
+          ictx.fillStyle = woodBg;
+          ictx.fillRect(0, 0, iw, ih);
+
+          // Тонкие древесные волокна внутри корпуса
+          ictx.save();
+          ictx.strokeStyle = "rgba(255, 200, 140, 0.045)";
+          ictx.lineWidth = 1.2;
+          for (let gx = 0; gx < iw; gx += 14) {
+            ictx.beginPath();
+            ictx.moveTo(gx, 0);
+            ictx.quadraticCurveTo(gx + Math.sin(gx * 0.05) * 16, ih * 0.5, gx, ih);
+            ictx.stroke();
+          }
+
+          // Внутренние деревянные пружины-распорки (X-bracing) корпуса гитары
+          ictx.strokeStyle = "rgba(32, 14, 5, 0.55)";
+          ictx.lineWidth = 14;
+          ictx.beginPath();
+          ictx.moveTo(-20, ih * 0.12);
+          ictx.lineTo(iw + 20, ih * 0.78);
+          ictx.moveTo(iw + 20, ih * 0.12);
+          ictx.lineTo(-20, ih * 0.78);
+          ictx.stroke();
+
+          ictx.strokeStyle = "rgba(180, 120, 68, 0.22)";
+          ictx.lineWidth = 2;
+          ictx.beginPath();
+          ictx.moveTo(-20, ih * 0.12);
+          ictx.lineTo(iw + 20, ih * 0.78);
+          ictx.moveTo(iw + 20, ih * 0.12);
+          ictx.lineTo(-20, ih * 0.78);
+          ictx.stroke();
+          ictx.restore();
+
+          // 2. Круглое окно розетки в центре, открывающее вид на синее звёздное небо
+          const holeX = iw * 0.5;
+          const holeY = ih * 0.44;
+          const holeR = Math.min(iw * 0.36, 152);
+
+          // Декоративный перламутрово-золотой ободок розетки вокруг отверстия
+          ictx.save();
+          const rimGrad = ictx.createRadialGradient(holeX, holeY, holeR - 4, holeX, holeY, holeR + 22);
+          rimGrad.addColorStop(0, "rgba(247, 213, 126, 0.65)");
+          rimGrad.addColorStop(0.45, "rgba(114, 232, 245, 0.32)");
+          rimGrad.addColorStop(0.8, "rgba(247, 213, 126, 0.45)");
+          rimGrad.addColorStop(1, "rgba(247, 213, 126, 0)");
+          ictx.fillStyle = rimGrad;
+          ictx.beginPath();
+          ictx.arc(holeX, holeY, holeR + 22, 0, Math.PI * 2);
+          ictx.fill();
+
+          // Тонкие инкрустированные кольца розетки
+          ictx.strokeStyle = "rgba(247, 213, 126, 0.55)";
+          ictx.lineWidth = 2;
+          ictx.beginPath();
+          ictx.arc(holeX, holeY, holeR + 8, 0, Math.PI * 2);
+          ictx.stroke();
+
+          ictx.strokeStyle = "rgba(114, 232, 245, 0.45)";
+          ictx.lineWidth = 1.5;
+          ictx.beginPath();
+          ictx.arc(holeX, holeY, holeR + 13, 0, Math.PI * 2);
+          ictx.stroke();
+          ictx.restore();
+
+          // Обрезаем по кругу розетки и рисуем глубокое сапфирово-синее небо внутри
+          ictx.save();
+          ictx.beginPath();
+          ictx.arc(holeX, holeY, holeR, 0, Math.PI * 2);
+          ictx.clip();
+
+          const skyHole = ictx.createRadialGradient(holeX, holeY - holeR * 0.25, 10, holeX, holeY, holeR * 1.15);
+          skyHole.addColorStop(0, "#194a8d");
+          skyHole.addColorStop(0.55, "#0b2452");
+          skyHole.addColorStop(1, "#040d24");
+          ictx.fillStyle = skyHole;
+          ictx.fillRect(holeX - holeR, holeY - holeR, holeR * 2, holeR * 2);
+
+          // Звёзды в окне розетки
+          guitarStars.forEach((gs) => {
+            gs.phase += gs.speed;
+            const a = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(gs.phase), 2);
+            ictx.fillStyle = `rgba(255, 236, 175, ${a})`;
+            ictx.beginPath();
+            ictx.arc(holeX + gs.x, holeY + gs.y, gs.r, 0, Math.PI * 2);
+            ictx.fill();
+          });
+
+          // Внутренняя объёмная тень края деревянной деки по контуру отверстия
+          const innerShadow = ictx.createRadialGradient(holeX, holeY, holeR * 0.78, holeX, holeY, holeR);
+          innerShadow.addColorStop(0, "rgba(0, 0, 0, 0)");
+          innerShadow.addColorStop(1, "rgba(10, 4, 1, 0.72)");
+          ictx.fillStyle = innerShadow;
+          ictx.fillRect(holeX - holeR, holeY - holeR, holeR * 2, holeR * 2);
+          ictx.restore();
+
+          // 3. Шесть натянутых золотых струн, проходящих через всю высоту экрана поверх розетки
+          ictx.save();
+          const stringCount = 6;
+          const spanW = holeR * 0.92;
+          for (let s = 0; s < stringCount; s++) {
+            const ratio = s / (stringCount - 1) - 0.5;
+            const sx = holeX + ratio * spanW;
+            const thickness = 2.4 - s * 0.24; // от басовой 6-й к тонкой 1-й струне
+            const vib = Math.sin(it * (12 + s * 2.5) + s) * (1.2 + Math.sin(it * 1.4 + s) * 0.8);
+
+            // Мягкое свечение струны
+            ictx.strokeStyle = "rgba(247, 213, 126, 0.25)";
+            ictx.lineWidth = thickness + 3;
+            ictx.beginPath();
+            ictx.moveTo(sx, 0);
+            ictx.quadraticCurveTo(sx + vib, holeY, sx, ih);
+            ictx.stroke();
+
+            // Сама золотая струна
+            ictx.strokeStyle = s < 3 ? "rgba(232, 185, 105, 0.82)" : "rgba(255, 240, 195, 0.88)";
+            ictx.lineWidth = thickness;
+            ictx.beginPath();
+            ictx.moveTo(sx, 0);
+            ictx.quadraticCurveTo(sx + vib, holeY, sx, ih);
+            ictx.stroke();
+          }
+          ictx.restore();
+
+          // 4. Золотые музыкальные пылинки в воздухе
+          bokeh.forEach((b) => {
+            b.y -= b.vy;
+            b.phase += 0.03;
+            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
+            const a = 0.12 + 0.26 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+            g.addColorStop(0, `rgba(247, 213, 126, ${a})`);
+            g.addColorStop(1, "rgba(247, 213, 126, 0)");
+            ictx.fillStyle = g;
+            ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
+          });
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
@@ -1404,9 +1572,45 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         return buildSwipeDeckHTML("coffeeDeck");
       } else if (type === "caps") {
         return `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Якорь редких крышечек</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
-      } else if (type === "guitar") {
-        const notes = [{ n: "E4", f: 329.63 }, { n: "B3", f: 246.94 }, { n: "G3", f: 196.0 }, { n: "D3", f: 146.83 }, { n: "A2", f: 110.0 }, { n: "E2", f: 82.41 }];
-        return `<span class="modal-tag">Интерактив // Студия</span><h3 class="modal-title">Синяя акустика</h3><p style="font-size:13.5px; color:var(--muted);">${WORLD_DATA.guitarStats}</p><div class="strings-box"><div style="font-size:11px; color:var(--gold); text-align:center; margin-bottom:8px; text-transform:uppercase;">Нажимай на струны, чтобы сыграть</div>${notes.map((s) => `<div class="g-string" onpointerdown="pluckEl(this, ${s.f})"><div class="g-line"></div><span class="g-note">${s.n}</span></div>`).join("")}</div>`;
+      }       } else if (type === "guitar") {
+        const gd = WORLD_DATA.guitarDeck;
+        const notes = [
+          { n: "E4", f: 329.63 },
+          { n: "B3", f: 246.94 },
+          { n: "G3", f: 196.00 },
+          { n: "D3", f: 146.83 },
+          { n: "A2", f: 110.00 },
+          { n: "E2", f: 82.41 }
+        ];
+        const allSlides = [
+          `<div class="swipe-slide"><p class="swipe-intro-text">${gd.intro}</p><span class="swipe-hint-small">смахивай в сторону</span></div>`,
+          ...gd.slides.map((s) => {
+            if (s.isInteractiveGuitar) {
+              return `
+                <div class="swipe-slide">
+                  <div class="swipe-big-num" style="font-size:clamp(21px, 5.5vw, 28px); margin-bottom:8px;">${s.num}</div>
+                  <div class="strings-box" style="width:100%; max-width:320px; margin:6px 0 0;">
+                    <div style="font-size:10.5px; color:var(--gold); text-align:center; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.08em;">Нажимай на струны, чтобы сыграть</div>
+                    ${notes.map((st) => `<div class="g-string" onpointerdown="pluckEl(this, ${st.f})"><div class="g-line"></div><span class="g-note">${st.n}</span></div>`).join("")}
+                  </div>
+                </div>
+              `;
+            }
+            return `<div class="swipe-slide"><div class="swipe-big-num">${s.num}</div><p class="swipe-desc">${s.desc}</p></div>`;
+          })
+        ];
+        return `
+          <div class="swipe-viewport" id="swipe-viewport">
+            <div class="swipe-track" id="swipe-track">
+              ${allSlides.join("")}
+            </div>
+          </div>
+          <div class="swipe-controls">
+            <div class="swipe-dots" id="swipe-dots">
+              ${allSlides.map((_, idx) => `<span class="s-dot ${idx === 0 ? "active" : ""}"></span>`).join("")}
+            </div>
+          </div>
+        `;
       } else if (type === "cinema") {
         return `<span class="modal-tag">Звук и кадр</span><h3 class="modal-title">Кино и музыка 2026</h3>${WORLD_DATA.cinema.map((c) => `<div class="list-item">${c}</div>`).join("")}`;
       } else if (type === "anchorFinale") {
@@ -1452,7 +1656,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         realm.classList.add("active");
           startItemBackdropFX(type);
         if (type === "wedding") startModalTimer();
-        if (type === "wedding" || type === "coffee") initSwipeCarousel();
+        if (type === "wedding" || type === "coffee" || type === "guitar") initSwipeCarousel();
       }, 420);
     }
 
