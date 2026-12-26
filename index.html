@@ -2250,8 +2250,8 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         ], (tMod - slotDuration * 2) / slotDuration);
       }
 
-         // 4. Вращающийся луч ровно из фонаря маяка
-    const lantern = imgToScreen(0.382, 0.365);
+             // 4. Вращающийся луч ровно из фонаря маяка
+      const lantern = imgToScreen(0.395, 0.376);
       const beamAngle = Math.sin(time * 0.55) * 0.36 + 0.12;
       ctx.save();
       ctx.translate(lantern.x, lantern.y);
@@ -2270,8 +2270,8 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       ctx.fill();
       ctx.restore();
 
-            // 5. Живой дымок из трубы домика
-      const chimney = imgToScreen(0.568, 0.515);
+        // 5. Живой дымок из трубы домика
+      const chimney = imgToScreen(0.562, 0.486);
       if (Math.random() < 0.08) {
         smoke.push({ x: chimney.x, y: chimney.y, r: 2.5, alpha: 0.42 });
       }
