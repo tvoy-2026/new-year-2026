@@ -1380,138 +1380,82 @@ if (guitarAudio) guitarAudio.volume = 0.50;
               ictx.fill();
             }
           });
-                  } else if (isGuitar) {
-          // 1. Тёплый деревянный интерьер резонаторного корпуса гитары (кедр / ель)
-          const woodBg = ictx.createRadialGradient(iw * 0.5, ih * 0.45, 30, iw * 0.5, ih * 0.5, ih * 0.85);
-          woodBg.addColorStop(0, "#754322");
-          woodBg.addColorStop(0.45, "#472511");
-          woodBg.addColorStop(0.82, "#261207");
-          woodBg.addColorStop(1, "#120703");
-          ictx.fillStyle = woodBg;
+                } else if (isGuitar) {
+          // 1. Глянцевый сапфирово-синий фон деки гитары
+          const bodyGrad = ictx.createRadialGradient(iw * 0.5, ih * 0.44, 15, iw * 0.5, ih * 0.5, ih * 0.85);
+          bodyGrad.addColorStop(0, "#1d5ec4");
+          bodyGrad.addColorStop(0.38, "#0e367a");
+          bodyGrad.addColorStop(0.76, "#061942");
+          bodyGrad.addColorStop(1, "#02091c");
+          ictx.fillStyle = bodyGrad;
           ictx.fillRect(0, 0, iw, ih);
 
-          // Тонкие древесные волокна внутри корпуса
+          // Мягкий лаковый блик по диагонали деки
           ictx.save();
-          ictx.strokeStyle = "rgba(255, 200, 140, 0.045)";
-          ictx.lineWidth = 1.2;
-          for (let gx = 0; gx < iw; gx += 14) {
-            ictx.beginPath();
-            ictx.moveTo(gx, 0);
-            ictx.quadraticCurveTo(gx + Math.sin(gx * 0.05) * 16, ih * 0.5, gx, ih);
-            ictx.stroke();
-          }
-
-          // Внутренние деревянные пружины-распорки (X-bracing) корпуса гитары
-          ictx.strokeStyle = "rgba(32, 14, 5, 0.55)";
-          ictx.lineWidth = 14;
-          ictx.beginPath();
-          ictx.moveTo(-20, ih * 0.12);
-          ictx.lineTo(iw + 20, ih * 0.78);
-          ictx.moveTo(iw + 20, ih * 0.12);
-          ictx.lineTo(-20, ih * 0.78);
-          ictx.stroke();
-
-          ictx.strokeStyle = "rgba(180, 120, 68, 0.22)";
-          ictx.lineWidth = 2;
-          ictx.beginPath();
-          ictx.moveTo(-20, ih * 0.12);
-          ictx.lineTo(iw + 20, ih * 0.78);
-          ictx.moveTo(iw + 20, ih * 0.12);
-          ictx.lineTo(-20, ih * 0.78);
-          ictx.stroke();
+          const lacquer = ictx.createLinearGradient(0, 0, iw, ih * 0.7);
+          lacquer.addColorStop(0, "rgba(140, 210, 255, 0.09)");
+          lacquer.addColorStop(0.45, "rgba(140, 210, 255, 0.02)");
+          lacquer.addColorStop(1, "rgba(140, 210, 255, 0)");
+          ictx.fillStyle = lacquer;
+          ictx.fillRect(0, 0, iw, ih);
           ictx.restore();
 
-          // 2. Круглое окно розетки в центре, открывающее вид на синее звёздное небо
-          const holeX = iw * 0.5;
-          const holeY = ih * 0.44;
-          const holeR = Math.min(iw * 0.36, 152);
+          // 2. Тёмная резонаторная розетка и перламутрово-золотые кольца в центре
+          const cx = iw * 0.5;
+          const cy = ih * 0.44;
+          const holeR = Math.min(iw * 0.25, 108);
 
-          // Декоративный перламутрово-золотой ободок розетки вокруг отверстия
-          ictx.save();
-          const rimGrad = ictx.createRadialGradient(holeX, holeY, holeR - 4, holeX, holeY, holeR + 22);
-          rimGrad.addColorStop(0, "rgba(247, 213, 126, 0.65)");
-          rimGrad.addColorStop(0.45, "rgba(114, 232, 245, 0.32)");
-          rimGrad.addColorStop(0.8, "rgba(247, 213, 126, 0.45)");
-          rimGrad.addColorStop(1, "rgba(247, 213, 126, 0)");
-          ictx.fillStyle = rimGrad;
+          // Глубина внутри розетки
+          const holeGrad = ictx.createRadialGradient(cx, cy, 4, cx, cy, holeR);
+          holeGrad.addColorStop(0, "#020714");
+          holeGrad.addColorStop(0.75, "#040d24");
+          holeGrad.addColorStop(1, "#081a40");
+          ictx.fillStyle = holeGrad;
           ictx.beginPath();
-          ictx.arc(holeX, holeY, holeR + 22, 0, Math.PI * 2);
+          ictx.arc(cx, cy, holeR, 0, Math.PI * 2);
           ictx.fill();
 
-          // Тонкие инкрустированные кольца розетки
-          ictx.strokeStyle = "rgba(247, 213, 126, 0.55)";
-          ictx.lineWidth = 2;
+          // Перламутрово-золотая инкрустация вокруг розетки
+          ictx.save();
+          ictx.strokeStyle = "rgba(247, 213, 126, 0.48)";
+          ictx.lineWidth = 2.2;
           ictx.beginPath();
-          ictx.arc(holeX, holeY, holeR + 8, 0, Math.PI * 2);
+          ictx.arc(cx, cy, holeR + 6, 0, Math.PI * 2);
           ictx.stroke();
 
-          ictx.strokeStyle = "rgba(114, 232, 245, 0.45)";
+          ictx.strokeStyle = "rgba(114, 232, 245, 0.36)";
           ictx.lineWidth = 1.5;
           ictx.beginPath();
-          ictx.arc(holeX, holeY, holeR + 13, 0, Math.PI * 2);
+          ictx.arc(cx, cy, holeR + 12, 0, Math.PI * 2);
+          ictx.stroke();
+
+          ictx.strokeStyle = "rgba(247, 213, 126, 0.24)";
+          ictx.lineWidth = 1;
+          ictx.beginPath();
+          ictx.arc(cx, cy, holeR + 17, 0, Math.PI * 2);
           ictx.stroke();
           ictx.restore();
 
-          // Обрезаем по кругу розетки и рисуем глубокое сапфирово-синее небо внутри
+          // 3. Расходящиеся от центра золотые и бирюзовые звуковые волны
           ictx.save();
-          ictx.beginPath();
-          ictx.arc(holeX, holeY, holeR, 0, Math.PI * 2);
-          ictx.clip();
+          const waveCount = 5;
+          for (let w = 0; w < waveCount; w++) {
+            const cycle = ((it * 0.28 + w / waveCount) % 1);
+            const r = holeR + 14 + cycle * (Math.max(iw, ih) * 0.52);
+            const alpha = Math.sin(cycle * Math.PI) * 0.34;
+            const isGold = w % 2 === 0;
 
-          const skyHole = ictx.createRadialGradient(holeX, holeY - holeR * 0.25, 10, holeX, holeY, holeR * 1.15);
-          skyHole.addColorStop(0, "#194a8d");
-          skyHole.addColorStop(0.55, "#0b2452");
-          skyHole.addColorStop(1, "#040d24");
-          ictx.fillStyle = skyHole;
-          ictx.fillRect(holeX - holeR, holeY - holeR, holeR * 2, holeR * 2);
-
-          // Звёзды в окне розетки
-          guitarStars.forEach((gs) => {
-            gs.phase += gs.speed;
-            const a = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(gs.phase), 2);
-            ictx.fillStyle = `rgba(255, 236, 175, ${a})`;
+            ictx.strokeStyle = isGold
+              ? `rgba(247, 213, 126, ${alpha})`
+              : `rgba(114, 232, 245, ${alpha * 0.85})`;
+            ictx.lineWidth = 2.2 - cycle * 1.2;
             ictx.beginPath();
-            ictx.arc(holeX + gs.x, holeY + gs.y, gs.r, 0, Math.PI * 2);
-            ictx.fill();
-          });
-
-          // Внутренняя объёмная тень края деревянной деки по контуру отверстия
-          const innerShadow = ictx.createRadialGradient(holeX, holeY, holeR * 0.78, holeX, holeY, holeR);
-          innerShadow.addColorStop(0, "rgba(0, 0, 0, 0)");
-          innerShadow.addColorStop(1, "rgba(10, 4, 1, 0.72)");
-          ictx.fillStyle = innerShadow;
-          ictx.fillRect(holeX - holeR, holeY - holeR, holeR * 2, holeR * 2);
-          ictx.restore();
-
-          // 3. Шесть натянутых золотых струн, проходящих через всю высоту экрана поверх розетки
-          ictx.save();
-          const stringCount = 6;
-          const spanW = holeR * 0.92;
-          for (let s = 0; s < stringCount; s++) {
-            const ratio = s / (stringCount - 1) - 0.5;
-            const sx = holeX + ratio * spanW;
-            const thickness = 2.4 - s * 0.24; // от басовой 6-й к тонкой 1-й струне
-            const vib = Math.sin(it * (12 + s * 2.5) + s) * (1.2 + Math.sin(it * 1.4 + s) * 0.8);
-
-            // Мягкое свечение струны
-            ictx.strokeStyle = "rgba(247, 213, 126, 0.25)";
-            ictx.lineWidth = thickness + 3;
-            ictx.beginPath();
-            ictx.moveTo(sx, 0);
-            ictx.quadraticCurveTo(sx + vib, holeY, sx, ih);
-            ictx.stroke();
-
-            // Сама золотая струна
-            ictx.strokeStyle = s < 3 ? "rgba(232, 185, 105, 0.82)" : "rgba(255, 240, 195, 0.88)";
-            ictx.lineWidth = thickness;
-            ictx.beginPath();
-            ictx.moveTo(sx, 0);
-            ictx.quadraticCurveTo(sx + vib, holeY, sx, ih);
+            ictx.arc(cx, cy, r, 0, Math.PI * 2);
             ictx.stroke();
           }
           ictx.restore();
 
-          // 4. Золотые музыкальные пылинки в воздухе
+          // 4. Парящие золотые музыкальные пылинки
           bokeh.forEach((b) => {
             b.y -= b.vy;
             b.phase += 0.03;
@@ -1523,6 +1467,7 @@ if (guitarAudio) guitarAudio.volume = 0.50;
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
+
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
