@@ -921,19 +921,23 @@
           }
         ]
       },
-            guitarDeck: {
-        intro: "Музыка всегда была твоей стихией, а в 2026 году твоя синяя гитара стала главным саундтреком наших уютных вечеров вдвоём.<span class='swipe-intro-lead'>Наш музыкальный 2026-й</span>",
+              guitarDeck: {
+        intro: "Мне всегда нравилось просто сидеть рядом и слушать, как ты играешь. В 2026 году твоя игра на гитаре стала моим самым любимым вечерним ритуалом вдвоём.",
         slides: [
           {
-            num: "6 струн и десятки уютных вечеров",
-            desc: "Когда ты берёшь в руки гитару, весь дом сразу наполняется особенным теплом, ради которого хочется отложить все дела"
+            num: "1 синяя гитара (ждёт нас дома)",
+            desc: "Сейчас она ждёт, когда твои пальцы снова коснутся струн — а мы уже скучаем по её звуку здесь, у океана"
           },
           {
-            num: "12+ новых мелодий и риффов",
-            desc: "От первых осторожных переборов и любимых аккордов до уверенных партий, которые я готова слушать бесконечно"
+            num: "«Зелёные рукава» на 6 струнах",
+            desc: "Та самая мелодия из фильма, от первых переборов которой сразу становится тепло и спокойно — как будто мы снова дома вдвоём"
           },
           {
-            num: "Сыграй нашу мелодию",
+            num: "5 новых мелодий за год",
+            desc: "Пять песен, которые ты разобрал с нуля, доводя каждый перебор и аккорд до идеала — и каждая из них стала частью нашего 2026-го"
+          },
+          {
+            num: "Твоя карманная гитара",
             isInteractiveGuitar: true
           }
         ]
@@ -1521,15 +1525,15 @@ if (guitarAudio) guitarAudio.volume = 0.50;
         return buildSwipeDeckHTML("coffeeDeck");
       } else if (type === "caps") {
         return `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Якорь редких крышечек</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
-      } else if (type === "guitar") {
+           } else if (type === "guitar") {
         const gd = WORLD_DATA.guitarDeck;
-        const notes = [
-          { n: "E4", f: 329.63 },
-          { n: "B3", f: 246.94 },
-          { n: "G3", f: 196.00 },
-          { n: "D3", f: 146.83 },
-          { n: "A2", f: 110.00 },
-          { n: "E2", f: 82.41 }
+        const chords = [
+          { n: "Am", freqs: [220.00, 261.63, 329.63] },
+          { n: "Em", freqs: [164.81, 196.00, 246.94] },
+          { n: "C",  freqs: [261.63, 329.63, 392.00] },
+          { n: "G",  freqs: [196.00, 246.94, 293.66] },
+          { n: "Dm", freqs: [146.83, 174.61, 220.00] },
+          { n: "E",  freqs: [164.81, 207.65, 246.94] }
         ];
         const allSlides = [
           `<div class="swipe-slide"><p class="swipe-intro-text">${gd.intro}</p><span class="swipe-hint-small">смахивай в сторону</span></div>`,
@@ -1539,8 +1543,8 @@ if (guitarAudio) guitarAudio.volume = 0.50;
                 <div class="swipe-slide">
                   <div class="swipe-big-num" style="font-size:clamp(21px, 5.5vw, 28px); margin-bottom:8px;">${s.num}</div>
                   <div class="strings-box" style="width:100%; max-width:320px; margin:6px 0 0;">
-                    <div style="font-size:10.5px; color:var(--gold); text-align:center; margin-bottom:8px; text-transform:uppercase; letter-spacing:0.08em;">Нажимай на струны, чтобы сыграть</div>
-                    ${notes.map((st) => `<div class="g-string" onpointerdown="pluckEl(this, ${st.f})"><div class="g-line"></div><span class="g-note">${st.n}</span></div>`).join("")}
+                    <div style="font-size:11px; color:var(--gold); text-align:center; margin-bottom:10px; line-height:1.35;">Пока наша синяя гитара ждёт дома — проведи по струнам здесь</div>
+                    ${chords.map((ch) => `<div class="g-string" onpointerdown="pluckEl(this, [${ch.freqs.join(",")}])"><div class="g-line"></div><span class="g-note" style="font-weight:700; color:var(--gold); font-size:11.5px;">${ch.n}</span></div>`).join("")}
                   </div>
                 </div>
               `;
@@ -2110,21 +2114,24 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
     window.addEventListener("pointerdown", unlockAudio, { passive: true });
     window.addEventListener("click", unlockAudio, { passive: true });
 
-    function playGuitarNote(freq) {
+      function playGuitarNote(freqOrArr) {
       unlockAudio();
       if (!audioCtx) return;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = "triangle";
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 1.4);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + 1.45);
+      const list = Array.isArray(freqOrArr) ? freqOrArr : [freqOrArr];
+      list.forEach((freq, idx) => {
+        const startAt = audioCtx.currentTime + idx * 0.045;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(freq, startAt);
+        gain.gain.setValueAtTime(0.13, startAt);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startAt + 1.6);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(startAt);
+        osc.stop(startAt + 1.65);
+      });
     }
-
     const glCanvas = document.getElementById("bg-gl-canvas");
     const gl = glCanvas.getContext("webgl");
     const lhHotspot = document.getElementById("lighthouse-hotspot");
