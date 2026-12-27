@@ -1640,7 +1640,7 @@ if (guitarAudio) guitarAudio.volume = 0.50;
       body.innerHTML = buildRoomItemHTML(type);
       realm.classList.toggle("theme-wedding", type === "wedding");
 
-       // Переключаем музыку для свадебной рамки и кофе
+   // Переключаем музыку для свадебной рамки, кофе и гитары
    if (type === "wedding") {
      if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
      if (isSoundOn && weddingAudio) {
@@ -1652,6 +1652,12 @@ if (guitarAudio) guitarAudio.volume = 0.50;
      if (isSoundOn && coffeeAudio) {
        coffeeAudio.currentTime = 0;
        coffeeAudio.play().catch(() => {});
+     }
+   } else if (type === "guitar") {
+     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+     if (isSoundOn && guitarAudio) {
+       guitarAudio.currentTime = 0;
+       guitarAudio.play().catch(() => {});
      }
    }
 
@@ -2120,7 +2126,13 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
     }
 
     function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
-    function pluckEl(el, freq) { el.classList.remove("plucked"); void el.offsetWidth; el.classList.add("plucked"); playGuitarNote(freq); }
+ function pluckEl(el, freq) {
+   if (guitarAudio && !guitarAudio.paused) guitarAudio.pause();
+   el.classList.remove("plucked");
+   void el.offsetWidth;
+   el.classList.add("plucked");
+   playGuitarNote(freq);
+ }
     function celebrateOutside() {
       if (inItemRealm) exitRoomItem();
       closeModal();
