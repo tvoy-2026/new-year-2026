@@ -942,6 +942,24 @@
           }
         ]
       },
+            capsDeck: {
+        intro: "От редких находок из поездок до уютных пятничных вечеров вдвоём — вот из чего складывалась твоя коллекция в 2026-м.",
+        slides: [
+          {
+            num: "95 крышечек",
+            desc: "Почти сотня новых вкусов и историй из наших поездок, уютных домашних вечеров и посиделок вдвоём — каждая со своим характером и рисунком"
+          },
+          {
+            num: "19 стран",
+            desc: "Почти двадцать разных уголков планеты собрались в твоей коллекции за один год — целая карта мира, которую можно подержать в руках"
+          },
+          {
+            num: "Ни одной случайной крышечки",
+            desc: "Меня до сих пор удивляет твоя способность запоминать, есть ли уже у тебя в коллекции найденная крышечка!"
+          }
+        ]
+      },
+
       stats: [
         { num: "365", label: "Дней в движении" },
         { num: "20.08", label: "Главный день года" },
@@ -1522,7 +1540,8 @@ if (guitarAudio) guitarAudio.volume = 0.50;
         `;
           } else if (type === "coffee") {
         return buildSwipeDeckHTML("coffeeDeck");
-      } else if (type === "caps") {
+            } else if (type === "caps") {
+        return buildSwipeDeckHTML("capsDeck");
         return `<span class="modal-tag">Коллекция 2026</span><h3 class="modal-title">Якорь редких крышечек</h3>${WORLD_DATA.caps.map((c) => `<div class="list-item"><strong style="color:var(--gold);">${c.title}:</strong> ${c.note}</div>`).join("")}`;
            } else if (type === "guitar") {
         const gd = WORLD_DATA.guitarDeck;
@@ -1614,7 +1633,7 @@ if (guitarAudio) guitarAudio.volume = 0.50;
         realm.classList.add("active");
           startItemBackdropFX(type);
         if (type === "wedding") startModalTimer();
-        if (type === "wedding" || type === "coffee" || type === "guitar") initSwipeCarousel();
+             if (type === "wedding" || type === "coffee" || type === "guitar" || type === "caps") initSwipeCarousel();
       }, 420);
     }
 
