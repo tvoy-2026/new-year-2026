@@ -2065,12 +2065,19 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       }, { passive: true });
     }
 
-    function moveSlide(step) {
+       function moveSlide(step) {
       const track = document.getElementById("swipe-track");
       if (!track) return;
       currentSlideIdx = Math.max(0, Math.min(totalSlidesCount - 1, currentSlideIdx + step));
       track.style.transform = `translateX(-${currentSlideIdx * 100}%)`;
       updateActiveSlideVisual();
+
+      if (inItemRealm && isSoundOn && guitarAudio && guitarAudio.paused && currentSlideIdx < totalSlidesCount - 1) {
+        const activeSlide = track.children[currentSlideIdx];
+        if (activeSlide && !activeSlide.querySelector(".strings-box")) {
+          guitarAudio.play().catch(() => {});
+        }
+      }
     }
 
     function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
