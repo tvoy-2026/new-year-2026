@@ -953,8 +953,8 @@
             num: "19 стран",
             desc: "Почти двадцать разных уголков планеты собрались в твоей коллекции за один год — целая карта мира, которую можно подержать в руках"
           },
-          {
-            num: "Ни одной случайной крышечки",
+            {
+            num: "0 случайных крышечек",
             desc: "Меня до сих пор удивляет твоя способность запоминать, есть ли уже у тебя в коллекции найденная крышечка!"
           }
         ]
@@ -1245,27 +1245,27 @@ if (guitarAudio) guitarAudio.volume = 0.50;
       const iw = (c.width = window.innerWidth);
       const ih = (c.height = window.innerHeight);
 
-      const anchorCaps = Array.from({ length: 28 }, (_, i) => {
-        let cx = 0, cy = 0;
-        if (i < 10) {
-          cx = 0;
-          cy = -115 + i * 24;
-        } else if (i < 22) {
-          const ang = ((i - 10) / 11) * Math.PI;
-          cx = -Math.cos(ang) * 96;
-          cy = 35 + Math.sin(ang) * 82;
-        } else {
-          cx = -62 + (i - 22) * 24.8;
-          cy = -68;
-        }
-        const palette = ["#d4a24c", "#c85a32", "#2d6e7e", "#b83b3b", "#4e7a48", "#d9b36c"];
+           const floatingCaps = Array.from({ length: 26 }, (_, i) => {
+        const styles = [
+          { bg: "#c85a32", rim: "#f7d57e", mark: "★" },
+          { bg: "#1f5e73", rim: "#72e8f5", mark: "⚓" },
+          { bg: "#b5832e", rim: "#fff0b8", mark: "✦" },
+          { bg: "#9e2f2f", rim: "#ffd49e", mark: "❖" },
+          { bg: "#3a6b43", rim: "#d8f5b8", mark: "✿" },
+          { bg: "#4a3b6e", rim: "#e0c8ff", mark: "☾" },
+          { bg: "#c9963b", rim: "#ffffff", mark: "♛" }
+        ];
+        const st = styles[i % styles.length];
         return {
-          ox: cx,
-          oy: cy,
-          r: 8.5 + (i % 3) * 1.4,
-          color: palette[i % palette.length],
-          phase: i * 0.65,
-          speed: 0.03 + (i % 4) * 0.01
+          x: Math.random() * iw,
+          y: Math.random() * ih,
+          r: 13 + (i % 4) * 4,
+          vy: 0.22 + (i % 5) * 0.07,
+          vx: (Math.random() - 0.5) * 0.25,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.014,
+          phase: Math.random() * Math.PI * 2,
+          style: st
         };
       });
 
@@ -1515,120 +1515,97 @@ if (guitarAudio) guitarAudio.volume = 0.50;
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
-        } else if (isCaps) {
-          const woodGrad = ictx.createRadialGradient(iw * 0.5, ih * 0.45, 20, iw * 0.5, ih * 0.5, ih * 0.85);
-          woodGrad.addColorStop(0, "#3b2314");
-          woodGrad.addColorStop(0.5, "#211209");
-          woodGrad.addColorStop(1, "#0d0603");
-          ictx.fillStyle = woodGrad;
+               } else if (isCaps) {
+          // 1. Глубокий тёплый янтарно-медовый фон
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.42, 20, iw * 0.5, ih * 0.5, ih * 0.85);
+          bg.addColorStop(0, "#4a2c12");
+          bg.addColorStop(0.5, "#261508");
+          bg.addColorStop(1, "#0e0703");
+          ictx.fillStyle = bg;
           ictx.fillRect(0, 0, iw, ih);
 
-          ictx.save();
-          for (let px = 0; px < iw; px += 58) {
-            ictx.strokeStyle = "rgba(10, 4, 1, 0.55)";
-            ictx.lineWidth = 2;
-            ictx.beginPath();
-            ictx.moveTo(px, 0);
-            ictx.lineTo(px, ih);
-            ictx.stroke();
+          // 2. Разные рифлёные пивные крышечки, плавно плывущие и поблёскивающие в пространстве
+          floatingCaps.forEach((cap) => {
+            cap.y -= cap.vy;
+            cap.x += cap.vx + Math.sin(it * 1.1 + cap.phase) * 0.18;
+            cap.rot += cap.rotSpeed;
+            cap.phase += 0.025;
 
-            ictx.strokeStyle = "rgba(247, 213, 126, 0.035)";
-            ictx.lineWidth = 1;
-            ictx.beginPath();
-            ictx.moveTo(px + 2, 0);
-            ictx.lineTo(px + 2, ih);
-            ictx.stroke();
-          }
-          ictx.restore();
-
-          const ax = iw * 0.5;
-          const ay = ih * 0.48;
-          const aScale = Math.min(iw / 360, ih / 720) * 1.05;
-
-          ictx.save();
-          ictx.translate(ax, ay);
-          ictx.scale(aScale, aScale);
-
-          const anchorGlow = ictx.createRadialGradient(0, 0, 10, 0, 0, 165);
-          anchorGlow.addColorStop(0, "rgba(247, 213, 126, 0.16)");
-          anchorGlow.addColorStop(0.6, "rgba(180, 115, 48, 0.06)");
-          anchorGlow.addColorStop(1, "rgba(180, 115, 48, 0)");
-          ictx.fillStyle = anchorGlow;
-          ictx.beginPath();
-          ictx.arc(0, 0, 165, 0, Math.PI * 2);
-          ictx.fill();
-
-          ictx.strokeStyle = "rgba(122, 74, 38, 0.48)";
-          ictx.lineCap = "round";
-          ictx.lineJoin = "round";
-
-          ictx.lineWidth = 8;
-          ictx.beginPath();
-          ictx.arc(0, -138, 16, 0, Math.PI * 2);
-          ictx.stroke();
-
-          ictx.lineWidth = 24;
-          ictx.beginPath();
-          ictx.moveTo(0, -120);
-          ictx.lineTo(0, 116);
-          ictx.stroke();
-
-          ictx.lineWidth = 20;
-          ictx.beginPath();
-          ictx.moveTo(-74, -68);
-          ictx.lineTo(74, -68);
-          ictx.stroke();
-
-          ictx.lineWidth = 24;
-          ictx.beginPath();
-          ictx.arc(0, 35, 96, 0.12 * Math.PI, 0.88 * Math.PI);
-          ictx.stroke();
-
-          ictx.strokeStyle = "rgba(247, 213, 126, 0.25)";
-          ictx.lineWidth = 1.5;
-          ictx.beginPath();
-          ictx.moveTo(0, -120);
-          ictx.lineTo(0, 116);
-          ictx.moveTo(-74, -68);
-          ictx.lineTo(74, -68);
-          ictx.stroke();
-
-          anchorCaps.forEach((cap) => {
-            cap.phase += cap.speed;
-            const glint = Math.pow(0.5 + 0.5 * Math.sin(cap.phase), 3);
-
-            ictx.fillStyle = "rgba(0, 0, 0, 0.45)";
-            ictx.beginPath();
-            ictx.arc(cap.ox + 1.5, cap.oy + 2, cap.r, 0, Math.PI * 2);
-            ictx.fill();
-
-            ictx.fillStyle = cap.color;
-            ictx.globalAlpha = 0.52 + glint * 0.35;
-            ictx.beginPath();
-            ictx.arc(cap.ox, cap.oy, cap.r, 0, Math.PI * 2);
-            ictx.fill();
-
-            ictx.strokeStyle = `rgba(255, 232, 165, ${0.35 + glint * 0.55})`;
-            ictx.lineWidth = 1.3;
-            ictx.beginPath();
-            ictx.arc(cap.ox, cap.oy, cap.r * 0.82, 0, Math.PI * 2);
-            ictx.stroke();
-
-            if (glint > 0.65) {
-              ictx.fillStyle = `rgba(255, 250, 220, ${(glint - 0.65) * 2.2})`;
-              ictx.beginPath();
-              ictx.arc(cap.ox - cap.r * 0.3, cap.oy - cap.r * 0.3, 2.2, 0, Math.PI * 2);
-              ictx.fill();
+            if (cap.y < -35) {
+              cap.y = ih + 35;
+              cap.x = Math.random() * iw;
             }
-          });
-          ictx.globalAlpha = 1;
-          ictx.restore();
+            if (cap.x < -35) cap.x = iw + 35;
+            if (cap.x > iw + 35) cap.x = -35;
 
+            const glint = Math.pow(0.5 + 0.5 * Math.sin(cap.phase), 2);
+            const r = cap.r;
+            const teeth = 21;
+
+            ictx.save();
+            ictx.translate(cap.x, cap.y);
+            ictx.rotate(cap.rot);
+
+            // Мягкая тень под крышечкой
+            ictx.fillStyle = "rgba(0, 0, 0, 0.35)";
+            ictx.beginPath();
+            ictx.arc(2, 4, r + 1.5, 0, Math.PI * 2);
+            ictx.fill();
+
+            // Рифлёный зубчатый край крышечки
+            ictx.globalAlpha = 0.48 + glint * 0.32;
+            ictx.fillStyle = cap.style.rim;
+            ictx.beginPath();
+            for (let t = 0; t < teeth * 2; t++) {
+              const ang = (t * Math.PI) / teeth;
+              const rad = t % 2 === 0 ? r + 2.2 : r - 0.5;
+              const px = Math.cos(ang) * rad;
+              const py = Math.sin(ang) * rad;
+              if (t === 0) ictx.moveTo(px, py);
+              else ictx.lineTo(px, py);
+            }
+            ictx.closePath();
+            ictx.fill();
+
+            // Цветной центр крышечки
+            ictx.fillStyle = cap.style.bg;
+            ictx.beginPath();
+            ictx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+            ictx.fill();
+
+            // Внутренний золотистый кант
+            ictx.strokeStyle = cap.style.rim;
+            ictx.lineWidth = 1.1;
+            ictx.beginPath();
+            ictx.arc(0, 0, r * 0.72, 0, Math.PI * 2);
+            ictx.stroke();
+
+            // Символ / рисунок по центру крышечки
+            ictx.fillStyle = cap.style.rim;
+            ictx.font = `bold ${Math.round(r * 0.85)}px sans-serif`;
+            ictx.textAlign = "center";
+            ictx.textBaseline = "middle";
+            ictx.fillText(cap.style.mark, 0, 1);
+
+            // Металлический блик
+            const shine = ictx.createLinearGradient(-r, -r, r, r);
+            shine.addColorStop(0, `rgba(255, 255, 255, ${0.35 + glint * 0.35})`);
+            shine.addColorStop(0.5, "rgba(255, 255, 255, 0)");
+            shine.addColorStop(1, "rgba(255, 255, 255, 0.12)");
+            ictx.fillStyle = shine;
+            ictx.beginPath();
+            ictx.arc(0, 0, r * 0.84, 0, Math.PI * 2);
+            ictx.fill();
+
+            ictx.restore();
+          });
+
+          // 3. Лёгкие золотые искры
           bokeh.forEach((b) => {
             b.y -= b.vy;
             b.phase += 0.03;
             if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
-            const a = 0.10 + 0.22 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const a = 0.08 + 0.18 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
             const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
             g.addColorStop(0, `rgba(247, 213, 126, ${a})`);
             g.addColorStop(1, "rgba(247, 213, 126, 0)");
