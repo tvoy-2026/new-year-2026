@@ -960,6 +960,23 @@
           }
         ]
       },
+      cinemaDeck: {
+        intro: "Вечера под тёплым пледом, захватывающие сериалы и фильмы, которые делали любой день особенным — вот наш кино-лист 2026 года.",
+        slides: [
+          {
+            num: "10+ сериалов",
+            desc: "От проверенной классики, которую пересматривали целиком, до свежих новинок, где мы с нетерпением ждали выхода каждой новой серии"
+          },
+          {
+            num: "365 фильмов",
+            desc: "Сотни историй, которые мы обсуждали, цитировали и проживали вдвоём весь этот год"
+          },
+          {
+            num: "2 похода в кино",
+            desc: "Два особенных выхода в большой зал с попкорном и громким звуком — просто потому что наш собственный кинозал вдвоём под тёплым пледом вне конкуренции"
+          }
+        ]
+      },
 
       stats: [
         { num: "365", label: "Дней в движении" },
@@ -1757,8 +1774,8 @@ if (guitarAudio) guitarAudio.volume = 0.50;
             </div>
           </div>
         `;
-      } else if (type === "cinema") {
-        return `<span class="modal-tag">Звук и кадр</span><h3 class="modal-title">Кино и музыка 2026</h3>${WORLD_DATA.cinema.map((c) => `<div class="list-item">${c}</div>`).join("")}`;
+          } else if (type === "cinema") {
+        return buildSwipeDeckHTML("cinemaDeck");
       } else if (type === "anchorFinale") {
         return `<span class="modal-tag">31.12.2026 → 01.01.2027</span><h3 class="modal-title">${WORLD_DATA.finale.title}</h3><p style="font-size:14.5px; color:#e2eeff; margin-bottom:14px;">${WORLD_DATA.finale.text}</p><div style="padding:14px; border-radius:14px; background:rgba(247,213,126,0.12); border:1px dashed var(--gold); color:#ffe9a8; font-size:13.5px;">${WORLD_DATA.finale.voucher}</div><button class="gold-btn" onclick="celebrateOutside()">✦ Зажечь салют над маяком</button>`;
       }
@@ -1814,7 +1831,7 @@ if (guitarAudio) guitarAudio.volume = 0.50;
         realm.classList.add("active");
           startItemBackdropFX(type);
         if (type === "wedding") startModalTimer();
-             if (type === "wedding" || type === "coffee" || type === "guitar" || type === "caps") initSwipeCarousel();
+                     if (type === "wedding" || type === "coffee" || type === "guitar" || type === "caps" || type === "cinema") initSwipeCarousel();
       }, 420);
     }
 
