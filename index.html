@@ -1217,6 +1217,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
 if (guitarAudio) guitarAudio.volume = 0.50;
     let itemAnimId = null;
     let inItemRealm = false;
+ let currentItemType = null;
 
        function drawHeartShape(ctx, x, y, size, alpha, color, blur = 10) {
       ctx.save();
@@ -1737,6 +1738,7 @@ if (guitarAudio) guitarAudio.volume = 0.50;
 
     function enterRoomItem(type, el) {
       inItemRealm = true;
+      currentItemType = type
       const interior = document.getElementById("interior-view");
       const realm = document.getElementById("item-realm");
       const body = document.getElementById("item-stage-body");
@@ -1784,6 +1786,7 @@ if (guitarAudio) guitarAudio.volume = 0.50;
 
     function exitRoomItem() {
       inItemRealm = false;
+      currentItemType = null;
       cancelAnimationFrame(itemAnimId);
       clearInterval(timerInterval);
 
@@ -2236,12 +2239,12 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       track.style.transform = `translateX(-${currentSlideIdx * 100}%)`;
       updateActiveSlideVisual();
 
-      if (inItemRealm && isSoundOn && guitarAudio && guitarAudio.paused && currentSlideIdx < totalSlidesCount - 1) {
-        const activeSlide = track.children[currentSlideIdx];
-        if (activeSlide && !activeSlide.querySelector(".strings-box")) {
-          guitarAudio.play().catch(() => {});
-        }
-      }
+   if (inItemRealm && currentItemType === "guitar" && isSoundOn && guitarAudio && guitarAudio.paused && currentSlideIdx < totalSlidesCount - 1) {
+     const activeSlide = track.children[currentSlideIdx];
+     if (activeSlide && !activeSlide.querySelector(".strings-box")) {
+       guitarAudio.play().catch(() => {});
+     }
+   }
     }
 
     function closeModal() { document.getElementById("modal-overlay").classList.remove("open"); }
