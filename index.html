@@ -1634,51 +1634,102 @@ if (guitarAudio) guitarAudio.volume = 0.50;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
 
-           } else if (isCinema) {
-          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.48, 20, iw * 0.5, ih * 0.5, ih * 0.9);
-          bg.addColorStop(0, "#0b1936");
-          bg.addColorStop(0.55, "#050b1c");
-          bg.addColorStop(1, "#02040a");
+                 } else if (isCinema) {
+          // 1. Глубокий ночной фон кинозала
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.45, 20, iw * 0.5, ih * 0.5, ih * 0.9);
+          bg.addColorStop(0, "#12254a");
+          bg.addColorStop(0.55, "#060e22");
+          bg.addColorStop(1, "#02050d");
           ictx.fillStyle = bg;
           ictx.fillRect(0, 0, iw, ih);
 
-          const ambiSpots = [
-            { x: iw * 0.22 + Math.sin(it * 0.6) * 45, y: ih * 0.34 + Math.cos(it * 0.5) * 35, r: iw * 0.55, c: "rgba(114, 232, 245, 0.24)" },
-            { x: iw * 0.78 + Math.cos(it * 0.55) * 45, y: ih * 0.42 + Math.sin(it * 0.65) * 40, r: iw * 0.55, c: "rgba(247, 213, 126, 0.22)" },
-            { x: iw * 0.48 + Math.sin(it * 0.45) * 50, y: ih * 0.66 + Math.cos(it * 0.5) * 30, r: iw * 0.60, c: "rgba(125, 110, 255, 0.20)" },
-            { x: iw * 0.50, y: ih * 0.46, r: iw * 0.48, c: `rgba(185, 235, 255, ${0.10 + 0.06 * Math.sin(it * 1.4)})` }
-          ];
-          ambiSpots.forEach((sp) => {
-            const ag = ictx.createRadialGradient(sp.x, sp.y, 10, sp.x, sp.y, sp.r);
-            ag.addColorStop(0, sp.c);
-            ag.addColorStop(1, "rgba(0, 0, 0, 0)");
-            ictx.fillStyle = ag;
-            ictx.beginPath();
-            ictx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
-            ictx.fill();
-          });
-
-          const scrW = Math.min(iw * 0.86, 390);
-          const scrH = Math.min(ih * 0.52, 360);
-          const scrX = (iw - scrW) * 0.5;
-          const scrY = (ih - scrH) * 0.49;
-
+          // 2. Тёплый луч кинопроектора сверху вниз
           ictx.save();
-          ictx.strokeStyle = `rgba(180, 230, 255, ${0.14 + 0.06 * Math.sin(it * 1.8)})`;
-          ictx.lineWidth = 1.5;
+          const beam = ictx.createLinearGradient(iw * 0.5, 0, iw * 0.5, ih * 0.85);
+          beam.addColorStop(0, "rgba(255, 236, 175, 0.24)");
+          beam.addColorStop(0.5, "rgba(180, 225, 255, 0.08)");
+          beam.addColorStop(1, "rgba(180, 225, 255, 0)");
+          ictx.fillStyle = beam;
           ictx.beginPath();
-          ictx.roundRect(scrX, scrY, scrW, scrH, 28);
-          ictx.stroke();
+          ictx.moveTo(iw * 0.36, 0);
+          ictx.lineTo(iw * 0.64, 0);
+          ictx.lineTo(iw * 0.96, ih * 0.88);
+          ictx.lineTo(iw * 0.04, ih * 0.88);
+          ictx.closePath();
+          ictx.fill();
           ictx.restore();
 
+          // 3. Две движущиеся перфорированные киноплёнки по левому и правому краям экрана
+          const stripW = 36;
+          const frameH = 54;
+          const scrollOffset = (it * 28) % frameH;
+
+          [8, iw - stripW - 8].forEach((sx, sideIdx) => {
+            const dir = sideIdx === 0 ? 1 : -1;
+            const shift = dir === 1 ? scrollOffset : frameH - scrollOffset;
+
+            ictx.save();
+            // Тёмная основа ленты
+            ictx.fillStyle = "rgba(4, 8, 18, 0.62)";
+            ictx.fillRect(sx, 0, stripW, ih);
+
+            // Золотистые канты ленты
+            ictx.strokeStyle = "rgba(247, 213, 126, 0.25)";
+            ictx.lineWidth = 1;
+            ictx.strokeRect(sx, -2, stripW, ih + 4);
+
+            for (let y = -frameH + shift; y < ih + frameH; y += frameH) {
+              // Окошко кадра
+              ictx.fillStyle = "rgba(114, 232, 245, 0.09)";
+              ictx.fillRect(sx + 8, y + 6, stripW - 16, frameH - 12);
+              ictx.strokeStyle = "rgba(247, 213, 126, 0.22)";
+              ictx.strokeRect(sx + 8, y + 6, stripW - 16, frameH - 12);
+
+              // Перфорация по бокам кадра
+              ictx.fillStyle = "rgba(255, 240, 195, 0.32)";
+              for (let p = 0; p < 3; p++) {
+                const py = y + 10 + p * 14;
+                ictx.fillRect(sx + 2.5, py, 3, 6);
+                ictx.fillRect(sx + stripW - 5.5, py, 3, 6);
+              }
+            }
+            ictx.restore();
+          });
+
+          // 4. Рамка телевизора с индикатором REC в углу
+          const scrW = Math.min(iw * 0.76, 350);
+          const scrH = Math.min(ih * 0.54, 380);
+          const scrX = (iw - scrW) * 0.5;
+          const scrY = (ih - scrH) * 0.50;
+
+          ictx.save();
+          ictx.strokeStyle = "rgba(247, 213, 126, 0.28)";
+          ictx.lineWidth = 1.5;
+          ictx.beginPath();
+          ictx.roundRect(scrX, scrY, scrW, scrH, 24);
+          ictx.stroke();
+
+          // Мигающий красный огонёк REC в правом верхнем углу экрана
+          const recAlpha = 0.45 + 0.55 * Math.sin(it * 4);
+          ictx.fillStyle = `rgba(255, 85, 85, ${recAlpha})`;
+          ictx.beginPath();
+          ictx.arc(scrX + scrW - 46, scrY + 20, 4, 0, Math.PI * 2);
+          ictx.fill();
+
+          ictx.fillStyle = "rgba(255, 240, 200, 0.55)";
+          ictx.font = "bold 10px monospace";
+          ictx.fillText("REC", scrX + scrW - 36, scrY + 23.5);
+          ictx.restore();
+
+          // 5. Золотые пылинки в луче проектора
           bokeh.forEach((b) => {
             b.y -= b.vy * 0.8;
             b.phase += 0.03;
             if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
-            const a = 0.10 + 0.22 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const a = 0.12 + 0.24 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
             const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-            g.addColorStop(0, b.warm ? `rgba(247, 213, 126, ${a})` : `rgba(114, 232, 245, ${a})`);
-            g.addColorStop(1, "rgba(114, 232, 245, 0)");
+            g.addColorStop(0, `rgba(247, 213, 126, ${a})`);
+            g.addColorStop(1, "rgba(247, 213, 126, 0)");
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
