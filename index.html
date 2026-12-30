@@ -1215,11 +1215,12 @@
         { num: "150+", label: "Новых немецких слов в активе" },
         { num: "∞", label: "Вечеров с хорошей музыкой" }
       ],
-          finale: {
+            finale: {
         title: "С Новым 2027 годом, любимый!",
         text: "Спасибо тебе за каждый день нашего 2026-го — за твою надёжность, смелость, заботу и за то, что рядом с тобой любой край света становится родным домом. Пусть в 2027 году у нас будет ещё больше поводов для смеха, крутых путешествий, ясного неба над головой, сотни счастливых вечеров вдвоём и спокойной уверенности: пока мы держимся за руки — нам всё по плечу. Я тебя очень люблю!",
         voucher: "✦ Сертификат от любящей жены: новая классная рубашка на память о нашем острове — уже в ближайшие дни! А вообще, любимый, если бы я могла — я бы подарила тебе целый мир!"
       }
+    };
 
      let inLighthouse = false;
     let roomAnimId = null;
@@ -2521,10 +2522,11 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         return buildSwipeDeckHTML("shipArtDeck");
       } else if (type === "gaming") {
         return buildSwipeDeckHTML("gamingDeck");
-                } else if (type === "gift") {
+            } else if (type === "gift") {
         return `<span class="modal-tag">Подарок под ёлочкой ✦</span><h3 class="modal-title">Если бы я могла подарить тебе весь мир...</h3><p style="font-size:14.5px; color:#e2eeff; line-height:1.55; margin-bottom:14px;">Выбирать подарки в путешествии оказалось задачей со звёздочкой, но мы всё равно нашли способ порадовать друг друга. Уже совсем скоро мы отправимся на поиски твоей новой идеальной рубашки — маленькой вещи с большой историей, которая навсегда сохранит тепло нашего времени на острове.</p><div style="padding:15px; border-radius:16px; background:rgba(247,213,126,0.14); border:1px dashed var(--gold); color:#ffe9a8; font-size:14px; line-height:1.5;">✦ Сертификат от любящей жены: новая классная рубашка на память о нашем острове — уже в ближайшие дни! А вообще, любимый, если бы я могла — я бы подарила тебе целый мир!</div>`;
+      } else if (type === "topFinale") {
         return `<span class="modal-tag">31.12.2026 → 01.01.2027</span><h3 class="modal-title">${WORLD_DATA.finale.title}</h3><p style="font-size:15px; color:#e2eeff; line-height:1.6; margin-bottom:16px;">${WORLD_DATA.finale.text}</p><button class="gold-btn" onclick="celebrateOutside()">✦ Зажечь салют над маяком</button>`;
-          } else if (type === "pingpong") {
+      } else if (type === "pingpong") {
         return buildSwipeDeckHTML("pingpongDeck");
       }
       return "";
