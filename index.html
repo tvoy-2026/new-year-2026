@@ -760,9 +760,69 @@
     }
     @keyframes vibrate { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.5px); } 60% { transform: translateY(2.5px); } }
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        #install-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: radial-gradient(circle at 50% 25%, rgba(16, 40, 82, 0.92) 0%, rgba(3, 10, 24, 0.97) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      transition: opacity 0.6s ease;
+    }
+    #install-gate.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .install-card {
+      background: linear-gradient(165deg, rgba(14, 36, 74, 0.92), rgba(5, 14, 32, 0.96));
+      border: 1px solid var(--border-gold);
+      border-radius: 28px;
+      padding: 28px 22px 24px;
+      max-width: 390px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+    }
+    .install-icon-preview {
+      width: 78px;
+      height: 78px;
+      border-radius: 18px;
+      margin: 0 auto 16px;
+      border: 1.5px solid var(--border-gold);
+      box-shadow: 0 10px 26px rgba(247, 213, 126, 0.25);
+      object-fit: cover;
+      display: block;
+    }
+    .install-steps {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin: 16px 0 18px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #dcebfa;
+      text-align: left;
+    }
   </style>
 </head>
   <body>
+      <div id="install-gate">
+    <div class="install-card">
+      <img src="icon.png" class="install-icon-preview" alt="Твой 2026" />
+      <h2 style="font-family:var(--serif); font-size:24px; color:#ffffff; margin-bottom:8px;">Для полного погружения ✦</h2>
+      <p style="font-size:14px; color:var(--muted); line-height:1.5;">Вынеси эту открытку на экран «Домой» на iPhone — тогда она откроется на весь экран без рамок браузера и со звуком.</p>
+      <div class="install-steps">
+        1. Нажми внизу Safari кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх)<br>
+        2. Выбери <strong>«На экран „Домой“»</strong> → <strong>«Добавить»</strong>
+      </div>
+      <button class="gold-btn" onclick="dismissInstallGate()">Продолжить →</button>
+    </div>
+  </div>
  <audio id="ocean-audio" src="ocean.mp3" loop preload="auto"></audio>
  <audio id="lighthouse-audio" src="music.mp3" loop preload="auto"></audio>
  <audio id="wedding-audio" src="wedding.mp3" loop preload="auto"></audio>
@@ -4016,6 +4076,22 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       requestAnimationFrame(drawOverlay);
     }
     drawOverlay();
+        (function initInstallGate() {
+      const gate = document.getElementById("install-gate");
+      if (!gate) return;
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      if (isStandalone) {
+        gate.style.display = "none";
+      }
+    })();
+
+    function dismissInstallGate() {
+      unlockAudio();
+      const gate = document.getElementById("install-gate");
+      if (!gate) return;
+      gate.classList.add("hidden");
+      setTimeout(() => { gate.style.display = "none"; }, 650);
+    }
   </script>
 </body>
 </html>
