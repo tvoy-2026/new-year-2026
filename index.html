@@ -788,10 +788,6 @@
 
     <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
       <button class="back-outside" onclick="exitLighthouse()">← Назад к маяку</button>
-    </div>
-
-    <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
-      <button class="back-outside" onclick="exitLighthouse()">← Назад к маяку</button>
       <button class="back-outside" style="color:var(--gold); border-color:var(--border-gold);" onclick="enterWorkshop()">На 2-й этаж ↑</button>
     </div>
 
@@ -1374,7 +1370,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isCinema = itemType === "cinema";
       const isPingPong = itemType === "pingpong";   
       const isGaming = itemType === "gaming";
-      const padSymbols = Array.from({ length: 18 }, (_, i) => {
+      const c = document.getElementById("item-fx-canvas");
+      if (!c) return;
+      const ictx = c.getContext("2d");
+      const iw = (c.width = window.innerWidth);
+      const ih = (c.height = window.innerHeight);
+   const padSymbols = Array.from({ length: 18 }, (_, i) => {
         const glyphs = ["△", "○", "×", "□", "✦"];
         return {
           x: Math.random() * iw,
@@ -1388,12 +1389,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           gold: i % 2 === 0
         };
       });
-      const c = document.getElementById("item-fx-canvas");
-      if (!c) return;
-      const ictx = c.getContext("2d");
-      const iw = (c.width = window.innerWidth);
-      const ih = (c.height = window.innerHeight);
-
            const floatingCaps = Array.from({ length: 26 }, (_, i) => {
         const styles = [
           { bg: "#c85a32", rim: "#f7d57e", mark: "★" },
@@ -1855,6 +1850,10 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           tblGrad.addColorStop(0, "#186b4a");
           tblGrad.addColorStop(0.5, "#114d35");
           tblGrad.addColorStop(1, "#0b3323");
+          ictx.fillStyle = tblGrad;
+          ictx.beginPath();
+          ictx.roundRect(tblX, tblY, tblW, tblH, 12);
+          ictx.fill();
 
           // Белая разметка по периметру и центральная линия
           ictx.save();
@@ -2285,7 +2284,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
     const wImg = document.getElementById("workshop-bg-img");
     if (wImg) wImg.onload = updateWorkshopHotspots;
 
-    function startWorkshopAnimation() {
+     function startWorkshopAnimation() {
       const wc = document.getElementById("workshop-fx-canvas");
       if (!wc) return;
       const wctx = wc.getContext("2d");
@@ -2293,27 +2292,112 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       wc.height = window.innerHeight;
       updateWorkshopHotspots();
 
-      const dust = Array.from({ length: 24 }, () => ({
-        x: Math.random() * wc.width,
-        y: Math.random() * wc.height,
-        r: 1.2 + Math.random() * 2.2,
-        vy: 0.2 + Math.random() * 0.35,
-        phase: Math.random() * Math.PI * 2
+      const wGarlandCoords = [
+        [0.14, 0.25], [0.26, 0.27], [0.38, 0.25], [0.52, 0.21], [0.66, 0.23], [0.80, 0.26], [0.92, 0.28],
+        [0.18, 0.31], [0.31, 0.33], [0.63, 0.31], [0.76, 0.32], [0.90, 0.33],
+        [0.57, 0.34], [0.66, 0.36], [0.68, 0.43], [0.62, 0.49], [0.52, 0.49], [0.47, 0.42], [0.50, 0.35]
+      ];
+      const wGarlandLights = wGarlandCoords.map(([nx, ny], i) => ({
+        nx, ny, phase: i * 0.65, speed: 0.04 + (i % 4) * 0.015
       }));
+
+      let wHearts = [];
+      let wt = 0;
 
       function loop() {
         if (!inWorkshop) return;
+        wt += 0.016;
         wctx.clearRect(0, 0, wc.width, wc.height);
-        dust.forEach((d) => {
-          d.y -= d.vy;
-          d.phase += 0.03;
-          if (d.y < -10) { d.y = wc.height + 10; d.x = Math.random() * wc.width; }
-          const a = 0.25 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(d.phase), 2);
-          wctx.fillStyle = `rgba(255, 224, 145, ${a})`;
+
+        const moon = workshopImgToScreen(0.185, 0.405);
+        const moonPulse = 0.90 + 0.10 * Math.sin(wt * 2.2);
+        const moonGlow = wctx.createRadialGradient(moon.x, moon.y, 4, moon.x, moon.y, 58 * moonPulse);
+        moonGlow.addColorStop(0, "rgba(255, 232, 165, 0.38)");
+        moonGlow.addColorStop(0.55, "rgba(255, 195, 105, 0.14)");
+        moonGlow.addColorStop(1, "rgba(255, 195, 105, 0)");
+        wctx.fillStyle = moonGlow;
+        wctx.beginPath();
+        wctx.arc(moon.x, moon.y, 58 * moonPulse, 0, Math.PI * 2);
+        wctx.fill();
+
+        wGarlandLights.forEach((glt) => {
+          glt.phase += glt.speed;
+          const p = workshopImgToScreen(glt.nx, glt.ny);
+          const intensity = Math.pow(0.5 + 0.5 * Math.sin(glt.phase), 2);
+          const r = 10 + intensity * 12;
+          const g = wctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, r);
+          g.addColorStop(0, `rgba(255, 244, 190, ${0.58 * intensity})`);
+          g.addColorStop(0.5, `rgba(255, 205, 105, ${0.26 * intensity})`);
+          g.addColorStop(1, "rgba(255, 190, 80, 0)");
+          wctx.fillStyle = g;
           wctx.beginPath();
-          wctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          wctx.arc(p.x, p.y, r, 0, Math.PI * 2);
           wctx.fill();
         });
+
+        const monL = workshopImgToScreen(0.745, 0.495);
+        const monR = workshopImgToScreen(0.835, 0.495);
+        const gamePulseA = 0.65 + 0.35 * Math.sin(wt * 4.4);
+        const gamePulseB = 0.65 + 0.35 * Math.cos(wt * 3.7);
+
+        const gLeft = wctx.createRadialGradient(monL.x, monL.y, 3, monL.x, monL.y, 46);
+        gLeft.addColorStop(0, `rgba(255, 205, 105, ${0.26 * gamePulseA})`);
+        gLeft.addColorStop(1, "rgba(255, 205, 105, 0)");
+        wctx.fillStyle = gLeft;
+        wctx.beginPath();
+        wctx.arc(monL.x, monL.y, 46, 0, Math.PI * 2);
+        wctx.fill();
+
+        const gRight = wctx.createRadialGradient(monR.x, monR.y, 3, monR.x, monR.y, 46);
+        gRight.addColorStop(0, `rgba(114, 232, 245, ${0.26 * gamePulseB})`);
+        gRight.addColorStop(1, "rgba(114, 232, 245, 0)");
+        wctx.fillStyle = gRight;
+        wctx.beginPath();
+        wctx.arc(monR.x, monR.y, 46, 0, Math.PI * 2);
+        wctx.fill();
+
+        const pcTower = workshopImgToScreen(0.895, 0.615);
+        const pcPulse = 0.75 + 0.25 * Math.sin(wt * 2.8);
+        const pcGlow = wctx.createRadialGradient(pcTower.x, pcTower.y, 3, pcTower.x, pcTower.y, 48);
+        pcGlow.addColorStop(0, `rgba(65, 175, 255, ${0.28 * pcPulse})`);
+        pcGlow.addColorStop(1, "rgba(65, 175, 255, 0)");
+        wctx.fillStyle = pcGlow;
+        wctx.beginPath();
+        wctx.arc(pcTower.x, pcTower.y, 48, 0, Math.PI * 2);
+        wctx.fill();
+
+        if (Math.random() < 0.032) {
+          const couple = workshopImgToScreen(0.47, 0.565);
+          wHearts.push({
+            x: couple.x + (Math.random() - 0.5) * 48,
+            y: couple.y,
+            vy: 0.42 + Math.random() * 0.25,
+            size: 5 + Math.random() * 4,
+            alpha: 0.85,
+            phase: Math.random() * Math.PI * 2
+          });
+        }
+        for (let i = wHearts.length - 1; i >= 0; i--) {
+          const h = wHearts[i];
+          h.y -= h.vy;
+          h.x += Math.sin(wt * 2.2 + h.phase) * 0.35;
+          h.alpha -= 0.0055;
+          if (h.alpha <= 0) { wHearts.splice(i, 1); continue; }
+
+          wctx.save();
+          wctx.translate(h.x, h.y);
+          wctx.fillStyle = `rgba(255, 196, 145, ${h.alpha})`;
+          wctx.shadowColor = "rgba(255, 175, 110, 0.8)";
+          wctx.shadowBlur = 10;
+          const s = h.size;
+          wctx.beginPath();
+          wctx.moveTo(0, s * 0.3);
+          wctx.bezierCurveTo(-s, -s * 0.5, -s * 0.5, -s * 1.2, 0, -s * 0.5);
+          wctx.bezierCurveTo(s * 0.5, -s * 1.2, s, -s * 0.5, 0, s * 0.3);
+          wctx.fill();
+          wctx.restore();
+        }
+
         workshopAnimId = requestAnimationFrame(loop);
       }
       cancelAnimationFrame(workshopAnimId);
