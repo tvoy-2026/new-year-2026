@@ -783,21 +783,21 @@
       opacity: 0;
       pointer-events: none;
     }
-    .install-card {
+      .install-card {
       background: linear-gradient(165deg, rgba(14, 36, 74, 0.92), rgba(5, 14, 32, 0.96));
       border: 1px solid var(--border-gold);
-      border-radius: 28px;
-      padding: 28px 22px 24px;
-      max-width: 390px;
+      border-radius: 26px;
+      padding: clamp(20px, 4.5vh, 26px) clamp(16px, 4.5vw, 22px);
+      max-width: 350px;
       width: 100%;
       text-align: center;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
     }
     .install-icon-preview {
-      width: 78px;
-      height: 78px;
-      border-radius: 18px;
-      margin: 0 auto 16px;
+      width: clamp(62px, 16vw, 72px);
+      height: clamp(62px, 16vw, 72px);
+      border-radius: 17px;
+      margin: 0 auto 14px;
       border: 1.5px solid var(--border-gold);
       box-shadow: 0 10px 26px rgba(247, 213, 126, 0.25);
       object-fit: cover;
@@ -820,13 +820,9 @@
       <div id="install-gate">
     <div class="install-card">
       <img src="icon_v2.png" class="install-icon-preview" alt="Твой 2026" />
-      <h2 style="font-family:var(--serif); font-size:24px; color:#ffffff; margin-bottom:8px;">Для полного погружения ✦</h2>
-      <p style="font-size:14px; color:var(--muted); line-height:1.5;">Вынеси эту открытку на экран «Домой» на iPhone — тогда она откроется на весь экран без рамок браузера и со звуком.</p>
-      <div class="install-steps">
-        1. Нажми внизу Safari кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх)<br>
-        2. Выбери <strong>«На экран „Домой“»</strong> → <strong>«Добавить»</strong>
-      </div>
-      <button class="gold-btn" onclick="dismissInstallGate()">Продолжить →</button>
+      <h2 style="font-family:var(--serif); font-size:clamp(18px, 4.8vw, 22px); color:#ffffff; margin-bottom:8px; line-height:1.25;">Для полного погружения ✦</h2>
+      <p style="font-size:clamp(13px, 3.6vw, 14px); color:var(--muted); line-height:1.5; margin-bottom:16px;">Вынеси открытку на экран «Домой», чтобы открыть её на весь экран со звуком</p>
+      <button class="gold-btn" style="margin-top:0;" onclick="dismissInstallGate()">Продолжить →</button>
     </div>
   </div>
  <audio id="ocean-audio" src="ocean.mp3" loop preload="auto"></audio>
