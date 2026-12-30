@@ -73,7 +73,7 @@
       position: fixed; inset: 0;
       z-index: 32;
       display: flex; flex-direction: column;
-      padding: 20px 18px 28px;
+      padding: max(52px, calc(env(safe-area-inset-top) + 14px)) 18px max(28px, env(safe-area-inset-bottom));
       opacity: 0; pointer-events: none;
       transform: scale(0.96);
       transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
@@ -234,9 +234,11 @@
       animation: blink 2s infinite;
     }
 
-      .scene-header {
+         .scene-header {
       position: absolute;
-      top: 28px; left: 20px; right: 20px;
+      top: max(54px, calc(env(safe-area-inset-top) + 18px));
+      left: 20px;
+      right: 20px;
       z-index: 10;
       text-align: center;
       pointer-events: none;
@@ -367,7 +369,7 @@
       z-index: 36;
       display: flex;
       flex-direction: column;
-      padding: 20px 18px 28px;
+      padding: max(52px, calc(env(safe-area-inset-top) + 14px)) 18px max(28px, env(safe-area-inset-bottom));
       opacity: 0;
       pointer-events: none;
       transform: scale(0.95);
@@ -888,7 +890,7 @@
       <img id="room-bg-img" src="room_living_v3.jpg" class="bg-art" style="object-position: center center !important;" alt="Наша гостиная в маяке" />
     <canvas id="room-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
 
-    <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
+    <div style="position:relative; z-index:20; padding: max(52px, calc(env(safe-area-inset-top) + 14px)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
       <button class="back-outside" onclick="exitLighthouse()">← Назад к маяку</button>
    <button class="back-outside" onclick="enterWorkshop()">На 2-й этаж ↑</button>
     </div>
