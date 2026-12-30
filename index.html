@@ -268,6 +268,7 @@
       align-items: center;
       gap: 6px;
       cursor: pointer;
+      touch-action: manipulation;
     }
 
     .hotspot-ring {
@@ -469,14 +470,17 @@
       max-width: 560px; width: 100%; margin: 0 auto;
     }
 
-    .back-outside {
+       .back-outside {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
       color: var(--cyan);
-      padding: 6px 12px;
+      padding: 8px 14px;
       border-radius: 999px;
-      font-size: 12px;
+      font-size: 12.5px;
       cursor: pointer;
+      position: relative;
+      z-index: 30;
+      touch-action: manipulation;
     }
 
     .floors-nav {
@@ -817,11 +821,11 @@
   </style>
 </head>
   <body>
-    <div id="install-gate">
+   <div id="install-gate">
     <div class="install-card">
       <img src="icon_v2.png" class="install-icon-preview" alt="Твой 2026" />
-      <h2 style="font-family:var(--serif); font-size:clamp(18px, 4.8vw, 22px); color:#ffffff; margin-bottom:8px; line-height:1.25;">Для полного погружения ✦</h2>
-      <p style="font-size:clamp(13px, 3.6vw, 14px); color:var(--muted); line-height:1.5; margin-bottom:0;">Вынеси открытку на экран «Домой» в Safari, чтобы открыть её на весь экран со звуком</p>
+      <h2 style="font-family:var(--serif); font-size:clamp(16px, 4.3vw, 20px); white-space:nowrap; color:#ffffff; margin-bottom:8px; line-height:1.25;">Для полного погружения ✦</h2>
+      <p style="font-size:clamp(13px, 3.6vw, 14px); color:var(--muted); line-height:1.5; margin-bottom:0;">Вынеси эту открытку на экран «Домой», чтобы открыть её на весь экран со звуком</p>
     </div>
   </div>
  <audio id="ocean-audio" src="ocean.mp3" loop preload="auto"></audio>
