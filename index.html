@@ -1412,22 +1412,44 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const ictx = c.getContext("2d");
       const iw = (c.width = window.innerWidth);
       const ih = (c.height = window.innerHeight);
-                const craftPieces = Array.from({ length: 34 }, (_, i) => {
-        const kind = i % 3; // 0 = бисеринка, 1 = крестик вышивки, 2 = кубик конструктора
-        const colors = ["#f7d57e", "#72e8f5", "#ff9ebb", "#9be89d", "#ffd18c", "#c6b5ff"];
-        return {
-          kind,
-          x: Math.random() * iw,
-          y: Math.random() * ih,
-          size: kind === 0 ? 4.5 + (i % 3) * 1.5 : 10 + (i % 4) * 3,
-          vy: 0.22 + (i % 5) * 0.06,
-          vx: (Math.random() - 0.5) * 0.2,
-          rot: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.015,
-          phase: Math.random() * Math.PI * 2,
-          color: colors[i % colors.length]
-        };
-      });
+      const legoLighthouseBricks = (() => {
+        const bricks = [];
+        // 13 рядов снизу вверх: основание башни, корпус, смотровая площадка, фонарь и купол
+        const rows = [
+          { w: 6, h: 16, col: "gold" },
+          { w: 6, h: 16, col: "cream" },
+          { w: 5, h: 16, col: "gold" },
+          { w: 5, h: 16, col: "cream" },
+          { w: 4, h: 16, col: "gold" },
+          { w: 4, h: 16, col: "cream" },
+          { w: 4, h: 16, col: "gold" },
+          { w: 3, h: 16, col: "cream" },
+          { w: 3, h: 16, col: "gold" },
+          { w: 5, h: 12, col: "cyan" }, // балкончик
+          { w: 3, h: 20, col: "lantern" }, // стеклянный фонарь
+          { w: 4, h: 12, col: "gold" }, // карниз купола
+          { w: 2, h: 14, col: "gold" }  // верхушка купола
+        ];
+        const unitW = 24;
+        let curY = 118;
+        let idx = 0;
+        rows.forEach((row) => {
+          const totalW = row.w * unitW;
+          const startX = -totalW * 0.5;
+          for (let c = 0; c < row.w; c++) {
+            bricks.push({
+              tx: startX + c * unitW,
+              ty: curY - row.h,
+              w: unitW - 2,
+              h: row.h - 2,
+              col: row.col,
+              order: idx++
+            });
+          }
+          curY -= row.h;
+        });
+        return bricks;
+      })();
         const colStep = 22;
       const colCount = Math.ceil(iw / colStep);
       const matrixChars = ["0", "1", "✦", "◈", "▲", "●", "◆", "2", "6", "7"];
@@ -2026,83 +2048,127 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             }
           });
           ictx.restore();
-                  } else if (isShelf) {
-          // 1. Тёплый тёмно-индиговый и медово-древесный фон вечерней мастерской
-          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.42, 20, iw * 0.5, ih * 0.5, ih * 0.88);
-          bg.addColorStop(0, "#1d294a");
-          bg.addColorStop(0.55, "#0d1329");
-          bg.addColorStop(1, "#050712");
+                } else if (isShelf) {
+          // 1. Глубокий ночной фон инженерно-творческой мастерской
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.45, 20, iw * 0.5, ih * 0.5, ih * 0.9);
+          bg.addColorStop(0, "#13264d");
+          bg.addColorStop(0.55, "#081229");
+          bg.addColorStop(1, "#030714");
           ictx.fillStyle = bg;
           ictx.fillRect(0, 0, iw, ih);
 
-          // 2. Переливающиеся бисеринки, золотые крестики вышивки и детальки конструктора
-          craftPieces.forEach((cp) => {
-            cp.y -= cp.vy;
-            cp.x += cp.vx + Math.sin(it * 1.2 + cp.phase) * 0.2;
-            cp.rot += cp.rotSpeed;
-            cp.phase += 0.03;
+          // Тонкая сетка-схема сборки на фоне
+          ictx.save();
+          ictx.strokeStyle = "rgba(114, 232, 245, 0.055)";
+          ictx.lineWidth = 1;
+          const gridStep = 34;
+          for (let gx = (iw % gridStep) * 0.5; gx < iw; gx += gridStep) {
+            ictx.beginPath(); ictx.moveTo(gx, 0); ictx.lineTo(gx, ih); ictx.stroke();
+          }
+          for (let gy = (ih % gridStep) * 0.5; gy < ih; gy += gridStep) {
+            ictx.beginPath(); ictx.moveTo(0, gy); ictx.lineTo(iw, gy); ictx.stroke();
+          }
+          ictx.restore();
 
-            if (cp.y < -30) {
-              cp.y = ih + 30;
-              cp.x = Math.random() * iw;
-            }
-            if (cp.x < -30) cp.x = iw + 30;
-            if (cp.x > iw + 30) cp.x = -30;
+          // 2. Волшебная сборка маяка по кирпичикам Lego в центре экрана
+          const totalBricks = legoLighthouseBricks.length;
+          const cycleDur = 14.0; // 9.5 сек сборка, 3 сек сияние маяка, 1.5 сек плавное растворение
+          const tCycle = it % cycleDur;
+          const buildProg = Math.min(totalBricks, (tCycle / 9.2) * totalBricks);
+          const fadeGlobal = tCycle > 12.4 ? Math.max(0, 1 - (tCycle - 12.4) / 1.6) : 1;
 
-            const shimmer = 0.28 + 0.52 * Math.pow(0.5 + 0.5 * Math.sin(cp.phase), 2);
-            ictx.save();
-            ictx.translate(cp.x, cp.y);
-            ictx.rotate(cp.rot);
-            ictx.globalAlpha = shimmer;
+          const baseX = iw * 0.5;
+          const baseY = ih * 0.54;
+          const bScale = Math.min(iw / 340, ih / 680) * 1.15;
 
-            if (cp.kind === 0) {
-              // Сияющая стеклянная бисеринка с отверстием и бликом
-              ictx.fillStyle = cp.color;
-              ictx.beginPath();
-              ictx.arc(0, 0, cp.size, 0, Math.PI * 2);
-              ictx.fill();
+          ictx.save();
+          ictx.translate(baseX, baseY);
+          ictx.scale(bScale, bScale);
+          ictx.globalAlpha = fadeGlobal;
 
-              ictx.fillStyle = "rgba(8, 12, 26, 0.7)";
-              ictx.beginPath();
-              ictx.arc(0, 0, cp.size * 0.32, 0, Math.PI * 2);
-              ictx.fill();
+          legoLighthouseBricks.forEach((br) => {
+            const localP = buildProg - br.order;
+            if (localP <= 0) return;
 
-              ictx.fillStyle = "rgba(255, 255, 255, 0.75)";
-              ictx.beginPath();
-              ictx.arc(-cp.size * 0.35, -cp.size * 0.35, cp.size * 0.25, 0, Math.PI * 2);
-              ictx.fill();
-            } else if (cp.kind === 1) {
-              // Аккуратный стежок вышивки крестиком (✕)
-              const s = cp.size * 0.65;
-              ictx.strokeStyle = cp.color;
-              ictx.lineWidth = 2.4;
-              ictx.lineCap = "round";
-              ictx.beginPath();
-              ictx.moveTo(-s, -s);
-              ictx.lineTo(s, s);
-              ictx.moveTo(s, -s);
-              ictx.lineTo(-s, s);
-              ictx.stroke();
-            } else {
-              // Деталька-кубик конструктора со штырьками сверху
-              const w = cp.size * 1.45;
-              const h = cp.size * 0.95;
-              ictx.strokeStyle = cp.color;
-              ictx.lineWidth = 1.5;
-              ictx.beginPath();
-              ictx.roundRect(-w * 0.5, -h * 0.5, w, h, 3);
-              ictx.stroke();
+            const dropP = Math.min(1, localP / 1.15);
+            const ease = 1 - Math.pow(1 - dropP, 3);
+            const curY = br.ty - (1 - ease) * 95;
+            const alpha = Math.min(1, dropP * 1.4) * 0.62;
 
-              // Два верхних пина кубика
-              ictx.fillStyle = cp.color;
-              ictx.fillRect(-w * 0.32, -h * 0.5 - 3, w * 0.22, 3);
-              ictx.fillRect(w * 0.10, -h * 0.5 - 3, w * 0.22, 3);
+            // Выбор цвета кирпичика
+            let fillCol = `rgba(247, 213, 126, ${alpha})`;
+            let strokeCol = `rgba(255, 242, 195, ${alpha + 0.18})`;
+            if (br.col === "cream") {
+              fillCol = `rgba(220, 238, 255, ${alpha * 0.72})`;
+              strokeCol = `rgba(255, 255, 255, ${alpha + 0.12})`;
+            } else if (br.col === "cyan") {
+              fillCol = `rgba(114, 232, 245, ${alpha * 0.85})`;
+              strokeCol = `rgba(195, 250, 255, ${alpha + 0.18})`;
+            } else if (br.col === "lantern") {
+              fillCol = `rgba(255, 236, 165, ${alpha * 1.15})`;
+              strokeCol = `rgba(255, 250, 220, ${alpha + 0.25})`;
             }
 
-            ictx.restore();
+            // Корпус кирпичика
+            ictx.fillStyle = fillCol;
+            ictx.strokeStyle = strokeCol;
+            ictx.lineWidth = 1.2;
+            ictx.beginPath();
+            ictx.roundRect(br.tx, curY, br.w, br.h, 2.5);
+            ictx.fill();
+            ictx.stroke();
+
+            // Штырьки (пины) сверху кирпичика
+            ictx.fillStyle = strokeCol;
+            const studW = 6;
+            ictx.fillRect(br.tx + br.w * 0.25 - studW * 0.5, curY - 2.5, studW, 2.5);
+            ictx.fillRect(br.tx + br.w * 0.75 - studW * 0.5, curY - 2.5, studW, 2.5);
+
+            // Вспышка в момент защёлкивания кирпичика
+            if (dropP > 0.85 && dropP < 1) {
+              ictx.strokeStyle = "rgba(255, 248, 210, 0.7)";
+              ictx.lineWidth = 2;
+              ictx.strokeRect(br.tx - 2, curY - 2, br.w + 4, br.h + 4);
+            }
           });
 
-          // 3. Мягкие золотые искры
+          // Когда маяк собран — на вершине загорается тёплый вращающийся луч!
+          if (buildProg >= totalBricks - 1) {
+            const lanternAlpha = Math.min(1, buildProg - (totalBricks - 1)) * fadeGlobal;
+            const topY = -88;
+            const lGlow = ictx.createRadialGradient(0, topY, 2, 0, topY, 85);
+            lGlow.addColorStop(0, `rgba(255, 244, 195, ${0.65 * lanternAlpha})`);
+            lGlow.addColorStop(0.5, `rgba(247, 213, 126, ${0.22 * lanternAlpha})`);
+            lGlow.addColorStop(1, "rgba(247, 213, 126, 0)");
+            ictx.fillStyle = lGlow;
+            ictx.beginPath();
+            ictx.arc(0, topY, 85, 0, Math.PI * 2);
+            ictx.fill();
+
+            // Два расходящихся луча фонаря
+            const beamAng = Math.sin(it * 1.8) * 0.25;
+            ictx.save();
+            ictx.translate(0, topY);
+            ictx.rotate(beamAng);
+            const bGrad = ictx.createLinearGradient(0, 0, 170, 0);
+            bGrad.addColorStop(0, `rgba(255, 238, 175, ${0.35 * lanternAlpha})`);
+            bGrad.addColorStop(1, "rgba(255, 238, 175, 0)");
+            ictx.fillStyle = bGrad;
+            ictx.beginPath();
+            ictx.moveTo(0, -4); ictx.lineTo(170, -34); ictx.lineTo(170, 34); ictx.lineTo(0, 4);
+            ictx.closePath();
+            ictx.fill();
+
+            ictx.beginPath();
+            ictx.moveTo(0, -4); ictx.lineTo(-170, -34); ictx.lineTo(-170, 34); ictx.lineTo(0, 4);
+            ictx.closePath();
+            ictx.fill();
+            ictx.restore();
+          }
+
+          ictx.restore();
+
+          // 3. Парящие золотые пылинки
           bokeh.forEach((b) => {
             b.y -= b.vy * 0.75;
             b.phase += 0.03;
@@ -2114,7 +2180,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
-                  } else if (isBikes) {
+        } else if (isBikes) {
           // 1. Ночное звёздное небо над велодорожкой
           const skyBg = ictx.createLinearGradient(0, 0, 0, ih);
           skyBg.addColorStop(0, "#040d21");
