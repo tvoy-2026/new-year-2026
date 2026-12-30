@@ -2383,7 +2383,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           shelfAudio.currentTime = 0;
           shelfAudio.play().catch(() => {});
         }
-      }
       } else if (type === "bikes") {
         if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
         if (isSoundOn && bikesAudio) {
