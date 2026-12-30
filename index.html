@@ -2214,12 +2214,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           }
           ictx.restore();
 
-          // 2. Изящная неспешная сборка маяка по кирпичикам Lego в центре экрана
+          // 2. Изящная сборка маяка по кирпичикам Lego в центре экрана
           const totalBricks = legoLighthouseBricks.length;
-          const cycleDur = 19.0;
+          const cycleDur = 14.0;
           const tCycle = it % cycleDur;
-          const buildProg = Math.min(totalBricks, (tCycle / 13.5) * totalBricks);
-          const fadeGlobal = tCycle > 17.4 ? Math.max(0, 1 - (tCycle - 17.4) / 1.6) : 1;
+          const buildProg = Math.min(totalBricks, (tCycle / 8.5) * totalBricks);
+          const fadeGlobal = tCycle > 12.5 ? Math.max(0, 1 - (tCycle - 12.5) / 1.5) : 1;
 
           const baseX = iw * 0.5;
           const baseY = ih * 0.54;
@@ -3607,7 +3607,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         setTimeout(() => {
           ext.classList.remove("fireworks-mode");
           if (isSoundOn && oceanAudio) oceanAudio.play().catch(() => {});
-        }, 5200);
+        }, 8600);
       }, 350);
     }
 
@@ -3865,18 +3865,18 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         });
       }
     }
-       function launchFireworks() {
-      for (let b = 0; b < 6; b++) {
+         function launchFireworks() {
+      for (let b = 0; b < 12; b++) {
         setTimeout(() => {
-          playFireworkBurstSound(b === 0 || b === 5);
-          const cx = W * (0.2 + Math.random() * 0.6);
-          const cy = H * (0.14 + Math.random() * 0.25);
-          for (let i = 0; i < 65; i++) {
-            const ang = (Math.PI * 2 * i) / 65;
-            const spd = 1.4 + Math.random() * 4.2;
+          playFireworkBurstSound(b === 0 || b === 6 || b === 11);
+          const cx = W * (0.18 + Math.random() * 0.64);
+          const cy = H * (0.12 + Math.random() * 0.28);
+          for (let i = 0; i < 68; i++) {
+            const ang = (Math.PI * 2 * i) / 68;
+            const spd = 1.4 + Math.random() * 4.4;
             fireworks.push({ x: cx, y: cy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, gold: Math.random() > 0.28 });
           }
-        }, b * 340);
+        }, b * 580);
       }
     }
 
