@@ -1958,14 +1958,11 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       setTimeout(() => {
         realm.classList.add("active");
         startItemBackdropFX(type);
-        if (type === "wedding") startModalTimer();
               if (
           type === "wedding" || type === "coffee" || type === "guitar" ||
           type === "caps" || type === "cinema" || type === "shelf" ||
           type === "bikes" || type === "gaming" || type === "pingpong"
         ) {
-          initSwipeCarousel();
-        }
           initSwipeCarousel();
         }
       }, 420);
