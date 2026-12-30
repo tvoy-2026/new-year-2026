@@ -1458,7 +1458,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isShelf = itemType === "shelf";
       const isBikes = itemType === "bikes";
       const isGift = itemType === "gift";
-      const isFinale = itemType === "topFinale";
+         const isFinale = itemType === "topFinale";
+      const c = document.getElementById("item-fx-canvas");
+      if (!c) return;
+      const ictx = c.getContext("2d");
+      const iw = (c.width = window.innerWidth);
+      const ih = (c.height = window.innerHeight);
       const giftBoxes = Array.from({ length: 16 }, (_, i) => {
         const palettes = [
           { box: "#8c2432", boxDark: "#54111a", ribbon: "#f7d57e" },
@@ -1479,13 +1484,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           pal
         };
       });
-      let modalFireworks = [];
-      let nextModalFw = 0.2;
-      const c = document.getElementById("item-fx-canvas");
-      if (!c) return;
-      const ictx = c.getContext("2d");
-      const iw = (c.width = window.innerWidth);
-      const ih = (c.height = window.innerHeight);
            const legoLighthouseBricks = (() => {
         const bricks = [];
         const rows = [
