@@ -1446,6 +1446,26 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isBikes = itemType === "bikes";
       const isGift = itemType === "gift";
       const isFinale = itemType === "topFinale";
+      const giftBoxes = Array.from({ length: 16 }, (_, i) => {
+        const palettes = [
+          { box: "#8c2432", boxDark: "#54111a", ribbon: "#f7d57e" },
+          { box: "#174f48", boxDark: "#0b2b27", ribbon: "#f7d57e" },
+          { box: "#1d3e6e", boxDark: "#0e213d", ribbon: "#72e8f5" },
+          { box: "#6e4722", boxDark: "#3d250f", ribbon: "#ffe6a3" }
+        ];
+        const pal = palettes[i % palettes.length];
+        return {
+          x: Math.random() * iw,
+          y: Math.random() * ih,
+          size: 28 + (i % 4) * 10,
+          vy: 0.20 + (i % 5) * 0.05,
+          vx: (Math.random() - 0.5) * 0.18,
+          rot: (Math.random() - 0.5) * 0.45,
+          rotSpeed: (Math.random() - 0.5) * 0.008,
+          phase: Math.random() * Math.PI * 2,
+          pal
+        };
+      });
       let modalFireworks = [];
       let nextModalFw = 0.2;
       const c = document.getElementById("item-fx-canvas");
@@ -2308,59 +2328,94 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r * 1.1, 0, Math.PI * 2); ictx.fill();
           });
-               } else if (isGift) {
-          // 1. Тёплый изумрудно-сапфировый и золотой вечерний фон у новогодней ёлки
-          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.44, 15, iw * 0.5, ih * 0.5, ih * 0.88);
-          bg.addColorStop(0, "#2b2210");
-          bg.addColorStop(0.48, "#0f1e2e");
-          bg.addColorStop(1, "#040812");
+                } else if (isGift) {
+          // 1. Глубокий праздничный полуночный фон
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.42, 20, iw * 0.5, ih * 0.5, ih * 0.9);
+          bg.addColorStop(0, "#1d2c4d");
+          bg.addColorStop(0.55, "#0a1326");
+          bg.addColorStop(1, "#03060f");
           ictx.fillStyle = bg;
           ictx.fillRect(0, 0, iw, ih);
 
-          // 2. Тонкий золотой переплёт подарочной ленты на фоне
-          ictx.save();
-          const ribGradV = ictx.createLinearGradient(0, 0, 0, ih);
-          ribGradV.addColorStop(0, "rgba(247, 213, 126, 0.04)");
-          ribGradV.addColorStop(0.5, "rgba(247, 213, 126, 0.16)");
-          ribGradV.addColorStop(1, "rgba(247, 213, 126, 0.04)");
-          ictx.fillStyle = ribGradV;
-          ictx.fillRect(iw * 0.5 - 16, 0, 32, ih);
+          // 2. Парящие подарочные коробки с крышками, шёлковыми лентами и бантами
+          giftBoxes.forEach((gb) => {
+            gb.y -= gb.vy;
+            gb.x += gb.vx + Math.sin(it * 1.1 + gb.phase) * 0.16;
+            gb.rot += gb.rotSpeed;
+            gb.phase += 0.025;
 
-          const ribGradH = ictx.createLinearGradient(0, 0, iw, 0);
-          ribGradH.addColorStop(0, "rgba(247, 213, 126, 0.04)");
-          ribGradH.addColorStop(0.5, "rgba(247, 213, 126, 0.16)");
-          ribGradH.addColorStop(1, "rgba(247, 213, 126, 0.04)");
-          ictx.fillStyle = ribGradH;
-          ictx.fillRect(0, ih * 0.48 - 16, iw, 32);
-          ictx.restore();
+            if (gb.y < -60) {
+              gb.y = ih + 60;
+              gb.x = Math.random() * iw;
+            }
+            if (gb.x < -60) gb.x = iw + 60;
+            if (gb.x > iw + 60) gb.x = -60;
 
-          // 3. Искры бенгальских огней и мерцающие ёлочные звёздочки
-          bokeh.forEach((b, idx) => {
-            b.y -= b.vy * 0.7;
-            b.x += Math.sin(it * 1.8 + b.phase) * 0.4;
-            b.phase += 0.045;
-            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
+            const s = gb.size;
+            const alpha = 0.34 + 0.18 * Math.pow(0.5 + 0.5 * Math.sin(gb.phase), 2);
 
-            const spark = Math.pow(0.5 + 0.5 * Math.sin(b.phase * 1.6), 2);
-            const a = 0.16 + 0.44 * spark;
-            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 1.2);
-            g.addColorStop(0, idx % 3 === 0 ? `rgba(255, 245, 195, ${a})` : idx % 3 === 1 ? `rgba(247, 213, 126, ${a})` : `rgba(114, 232, 245, ${a * 0.85})`);
-            g.addColorStop(1, "rgba(247, 213, 126, 0)");
-            ictx.fillStyle = g;
+            ictx.save();
+            ictx.translate(gb.x, gb.y);
+            ictx.rotate(gb.rot);
+            ictx.globalAlpha = alpha;
+
+            // Мягкая тень под коробкой
+            ictx.fillStyle = "rgba(0, 0, 0, 0.45)";
             ictx.beginPath();
-            ictx.arc(b.x, b.y, b.r * 1.2, 0, Math.PI * 2);
+            ictx.roundRect(-s * 0.46, -s * 0.36, s, s * 0.88, 6);
             ictx.fill();
 
-            // Лучики-звёздочки на самых ярких искрах бенгальского огня
-            if (spark > 0.72) {
-              ictx.strokeStyle = `rgba(255, 244, 190, ${a * 0.75})`;
-              ictx.lineWidth = 1;
-              const len = 5 + spark * 6;
-              ictx.beginPath();
-              ictx.moveTo(b.x - len, b.y); ictx.lineTo(b.x + len, b.y);
-              ictx.moveTo(b.x, b.y - len); ictx.lineTo(b.x, b.y + len);
-              ictx.stroke();
-            }
+            // Основной корпус коробки
+            const bGrad = ictx.createLinearGradient(-s * 0.5, -s * 0.4, s * 0.5, s * 0.45);
+            bGrad.addColorStop(0, gb.pal.box);
+            bGrad.addColorStop(1, gb.pal.boxDark);
+            ictx.fillStyle = bGrad;
+            ictx.beginPath();
+            ictx.roundRect(-s * 0.5, -s * 0.38, s, s * 0.84, 5);
+            ictx.fill();
+
+            // Крышка коробки (чуть шире корпуса)
+            ictx.fillStyle = gb.pal.box;
+            ictx.beginPath();
+            ictx.roundRect(-s * 0.55, -s * 0.48, s * 1.1, s * 0.16, 4);
+            ictx.fill();
+
+            // Вертикальная и горизонтальная шёлковые ленты
+            const ribW = Math.max(4, s * 0.16);
+            ictx.fillStyle = gb.pal.ribbon;
+            ictx.fillRect(-ribW * 0.5, -s * 0.48, ribW, s * 0.94);
+            ictx.fillRect(-s * 0.5, -ribW * 0.2, s, ribW);
+
+            // Пышный бант сверху крышки (две петли + узелок)
+            ictx.strokeStyle = gb.pal.ribbon;
+            ictx.lineWidth = Math.max(2.2, s * 0.08);
+            ictx.beginPath();
+            ictx.ellipse(-s * 0.16, -s * 0.57, s * 0.16, s * 0.09, -0.35, 0, Math.PI * 2);
+            ictx.stroke();
+
+            ictx.beginPath();
+            ictx.ellipse(s * 0.16, -s * 0.57, s * 0.16, s * 0.09, 0.35, 0, Math.PI * 2);
+            ictx.stroke();
+
+            ictx.fillStyle = gb.pal.ribbon;
+            ictx.beginPath();
+            ictx.arc(0, -s * 0.52, ribW * 0.55, 0, Math.PI * 2);
+            ictx.fill();
+
+            ictx.restore();
+          });
+
+          // 3. Тёплые золотые искры вокруг подарков
+          bokeh.forEach((b) => {
+            b.y -= b.vy * 0.7;
+            b.phase += 0.03;
+            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
+            const a = 0.10 + 0.22 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+            g.addColorStop(0, `rgba(247, 213, 126, ${a})`);
+            g.addColorStop(1, "rgba(247, 213, 126, 0)");
+            ictx.fillStyle = g;
+            ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
                   } else if (isFinale) {
           // 1. Новогоднее ночное небо над океаном
