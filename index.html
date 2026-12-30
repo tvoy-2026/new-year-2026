@@ -2062,13 +2062,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           capsAudio.currentTime = 0;
           capsAudio.play().catch(() => {});
         }
-      } else if (type === "cinema") {
+          } else if (type === "cinema") {
         if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
         if (isSoundOn && cinemaAudio) {
           cinemaAudio.currentTime = 0;
           cinemaAudio.play().catch(() => {});
         }
-      }
       } else if (type === "pingpong") {
         if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
         if (isSoundOn && pingpongAudio) {
@@ -2080,7 +2079,8 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       setTimeout(() => {
         realm.classList.add("active");
         startItemBackdropFX(type);
-              if (
+        if (type === "wedding") startModalTimer();
+        if (
           type === "wedding" || type === "coffee" || type === "guitar" ||
           type === "caps" || type === "cinema" || type === "shelf" ||
           type === "bikes" || type === "gaming" || type === "pingpong"
@@ -2088,7 +2088,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           initSwipeCarousel();
         }
       }, 420);
-    }
 
     function exitRoomItem() {
       inItemRealm = false;
