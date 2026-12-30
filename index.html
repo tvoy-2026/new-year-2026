@@ -735,6 +735,7 @@
  <audio id="caps-audio" src="caps.mp3" loop preload="auto"></audio>
  <audio id="cinema-audio" src="cinema.mp3" loop preload="auto"></audio>
 <audio id="pingpong-audio" src="pingpong.mp3" loop preload="auto"></audio>
+<audio id="gaming-audio" src="gaming.mp3" loop preload="auto"></audio>
    <div id="exterior-view">
     <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
@@ -1047,11 +1048,21 @@
           { num: "Полный вперёд в 2027-й", desc: "Каким бы ни было море вокруг, рядом с тобой любой шторм нипочём" }
         ]
       },
-      gamingDeck: {
-        intro: "Два геймпада, игры на двоих, партия в настольный теннис и твои рабочие победы за этим столом.",
+          gamingDeck: {
+        intro: "За этим экраном в 2026 году уместилось всё: от наших вечерних приключений вдвоём с геймпадами до твоих важных рабочих шагов и побед.",
         slides: [
-          { num: "Идеальная команда в любой игре", desc: "От кооперативных приключений на экране до партий в пинг-понг даже здесь, на Шри-Ланке" },
-          { num: "2 новых рабочих старта", desc: "Сложные задачи, смелые решения и твоя надёжность во всём" }
+          {
+            num: "3 пройденные игры",
+            desc: "От самого первого уровня до финальных титров — с твоим умением погрузиться в сюжет и довести любое большое приключение до конца"
+          },
+          {
+            num: "2 пройденные игры вдвоём",
+            desc: "Десятки часов смеха, подсказок, споров о том, куда прыгать дальше, и общих побед перед одним экраном"
+          },
+          {
+            num: "6 игр в копилке 2026-го",
+            desc: "Шесть больших вселенных на одном экране — ведь даже когда ты играл один, смотреть, как ты проходишь уровни, было моим любимым вечерним сериалом"
+          }
         ]
       },
            pingpongDeck: {
@@ -1332,6 +1343,8 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
     if (cinemaAudio) cinemaAudio.volume = 0.45;
     const pingpongAudio = document.getElementById("pingpong-audio");
     if (pingpongAudio) pingpongAudio.volume = 0.45;
+    const gamingAudio = document.getElementById("gaming-audio");
+    if (gamingAudio) gamingAudio.volume = 0.45;
     let itemAnimId = null;
     let inItemRealm = false;
  let currentItemType = null;
@@ -1357,7 +1370,8 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isGuitar = itemType === "guitar";
       const isCaps = itemType === "caps";
       const isCinema = itemType === "cinema";
-      const isPingPong = itemType === "pingpong";    
+      const isPingPong = itemType === "pingpong";   
+      const isGaming = itemType === "gaming";
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -1901,6 +1915,58 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
+               } else if (isGaming) {
+          // 1. Глубокий ночной фон комнаты с синим свечением системного блока снизу
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.88, 20, iw * 0.5, ih * 0.45, ih * 0.9);
+          bg.addColorStop(0, "#124285");
+          bg.addColorStop(0.45, "#071836");
+          bg.addColorStop(1, "#020612");
+          ictx.fillStyle = bg;
+          ictx.fillRect(0, 0, iw, ih);
+
+          // 2. Волшебный split-screen: левая тёплая золотисто-янтарная половина и правая сапфирово-бирюзовая
+          ictx.save();
+          const leftHalf = ictx.createRadialGradient(iw * 0.25, ih * 0.46, 10, iw * 0.25, ih * 0.46, iw * 0.55);
+          leftHalf.addColorStop(0, "rgba(247, 195, 95, 0.22)");
+          leftHalf.addColorStop(0.6, "rgba(210, 120, 45, 0.08)");
+          leftHalf.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ictx.fillStyle = leftHalf;
+          ictx.fillRect(0, 0, iw * 0.5, ih);
+
+          const rightHalf = ictx.createRadialGradient(iw * 0.75, ih * 0.46, 10, iw * 0.75, ih * 0.46, iw * 0.55);
+          rightHalf.addColorStop(0, "rgba(114, 232, 245, 0.22)");
+          rightHalf.addColorStop(0.6, "rgba(45, 130, 235, 0.09)");
+          rightHalf.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ictx.fillStyle = rightHalf;
+          ictx.fillRect(iw * 0.5, 0, iw * 0.5, ih);
+
+          // Светящаяся линия разделения экрана по центру (split-screen)
+          const splitGrad = ictx.createLinearGradient(0, ih * 0.12, 0, ih * 0.88);
+          splitGrad.addColorStop(0, "rgba(247, 213, 126, 0)");
+          splitGrad.addColorStop(0.5, `rgba(255, 240, 195, ${0.26 + 0.12 * Math.sin(it * 2.2)})`);
+          splitGrad.addColorStop(1, "rgba(114, 232, 245, 0)");
+          ictx.strokeStyle = splitGrad;
+          ictx.lineWidth = 2;
+          ictx.beginPath();
+          ictx.moveTo(iw * 0.5, ih * 0.12);
+          ictx.lineTo(iw * 0.5, ih * 0.88);
+          ictx.stroke();
+          ictx.restore();
+
+          // 3. Парящие золотые и неоново-голубые магические искры двух игроков
+          bokeh.forEach((b, idx) => {
+            b.y -= b.vy * 0.9;
+            b.x += Math.sin(it * 1.4 + b.phase) * 0.35;
+            b.phase += 0.035;
+            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
+            const a = 0.16 + 0.32 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const isLeftPlayer = idx % 2 === 0;
+            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 1.15);
+            g.addColorStop(0, isLeftPlayer ? `rgba(255, 216, 125, ${a})` : `rgba(114, 232, 245, ${a})`);
+            g.addColorStop(1, "rgba(114, 232, 245, 0)");
+            ictx.fillStyle = g;
+            ictx.beginPath(); ictx.arc(b.x, b.y, b.r * 1.15, 0, Math.PI * 2); ictx.fill();
+          });
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
@@ -2074,6 +2140,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           pingpongAudio.currentTime = 0;
           pingpongAudio.play().catch(() => {});
         }
+         } else if (type === "gaming") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && gamingAudio) {
+          gamingAudio.currentTime = 0;
+          gamingAudio.play().catch(() => {});
+        }
       }
       activeRoom.classList.add("zooming-item");
       setTimeout(() => {
@@ -2101,6 +2173,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       if (capsAudio && !capsAudio.paused) capsAudio.pause();
       if (cinemaAudio && !cinemaAudio.paused) cinemaAudio.pause();
       if (pingpongAudio && !pingpongAudio.paused) pingpongAudio.pause();
+      if (gamingAudio && !gamingAudio.paused) gamingAudio.pause();
       if (inLighthouse && isSoundOn && lighthouseAudio && lighthouseAudio.paused) {
         lighthouseAudio.play().catch(() => {});
       }
