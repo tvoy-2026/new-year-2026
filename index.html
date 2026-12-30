@@ -734,6 +734,7 @@
  <audio id="guitar-audio" src="guitar.mp3" loop preload="auto"></audio>   
  <audio id="caps-audio" src="caps.mp3" loop preload="auto"></audio>
  <audio id="cinema-audio" src="cinema.mp3" loop preload="auto"></audio>
+<audio id="pingpong-audio" src="pingpong.mp3" loop preload="auto"></audio>
    <div id="exterior-view">
     <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
@@ -1053,10 +1054,21 @@
           { num: "2 новых рабочих старта", desc: "Сложные задачи, смелые решения и твоя надёжность во всём" }
         ]
       },
-        pingpongDeck: {
-        intro: "Две ракетки, лёгкий шарик и наш любимый азарт — от домашних турниров до партий здесь, у океана в Хиккадуве.",
+           pingpongDeck: {
+        intro: "В 2026 году настольный теннис стал нашим любимым способом перезагрузиться, подвигаться и устроить мини-турнир вдвоём в любой точке мира.",
         slides: [
-          { num: "Партия за партией вдвоём", desc: "Скорость, смех, спорные подачи и матчи до победного — даже на зимовке у океана мы находим стол для пинг-понга" }
+          {
+            num: "2 ракетки",
+            desc: "Когда у каждого своя боевая ракетка, любая спонтанная вылазка к столу сразу превращается в серьёзный турнир вдвоём"
+          },
+          {
+            num: "3 партии у океана",
+            desc: "Даже за тысячи километров от дома, в тропиках Шри-Ланки, мы нашли стол и приходили устраивать матчи под шум прибоя"
+          },
+          {
+            num: "160+ партий за год",
+            desc: "Сотни кручёных подач, спасений у самого края стола и наших победных улыбок — от весеннего марафона каждый день до матчей у Индийского океана"
+          }
         ]
       },
       stats: [
@@ -1318,6 +1330,8 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
     if (capsAudio) capsAudio.volume = 0.45;
     const cinemaAudio = document.getElementById("cinema-audio");
     if (cinemaAudio) cinemaAudio.volume = 0.45;
+    const pingpongAudio = document.getElementById("pingpong-audio");
+    if (pingpongAudio) pingpongAudio.volume = 0.45;
     let itemAnimId = null;
     let inItemRealm = false;
  let currentItemType = null;
@@ -1343,6 +1357,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isGuitar = itemType === "guitar";
       const isCaps = itemType === "caps";
       const isCinema = itemType === "cinema";
+      const isPingPong = itemType === "pingpong";    
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -1785,6 +1800,107 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
+              } else if (isPingPong) {
+          // 1. Глубокий ночной фон вокруг стола
+          const roomBg = ictx.createRadialGradient(iw * 0.5, ih * 0.5, 20, iw * 0.5, ih * 0.5, ih * 0.85);
+          roomBg.addColorStop(0, "#0b2447");
+          roomBg.addColorStop(1, "#030917");
+          ictx.fillStyle = roomBg;
+          ictx.fillRect(0, 0, iw, ih);
+
+          // 2. Стол для настольного тенниса (вид сверху)
+          const tblW = Math.min(iw * 0.78, 320);
+          const tblH = Math.min(ih * 0.72, 540);
+          const tblX = (iw - tblW) * 0.5;
+          const tblY = (ih - tblH) * 0.5;
+
+          // Тень стола
+          ictx.fillStyle = "rgba(0, 0, 0, 0.55)";
+          ictx.beginPath();
+          ictx.roundRect(tblX + 6, tblY + 12, tblW, tblH, 14);
+          ictx.fill();
+
+          // Матовая синяя поверхность стола
+          const tblGrad = ictx.createLinearGradient(tblX, tblY, tblX + tblW, tblY + tblH);
+          tblGrad.addColorStop(0, "#144b8a");
+          tblGrad.addColorStop(0.5, "#0e3769");
+          tblGrad.addColorStop(1, "#0a274d");
+          ictx.fillStyle = tblGrad;
+          ictx.beginPath();
+          ictx.roundRect(tblX, tblY, tblW, tblH, 12);
+          ictx.fill();
+
+          // Белая разметка по периметру и центральная линия
+          ictx.save();
+          ictx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          ictx.lineWidth = 2.5;
+          ictx.beginPath();
+          ictx.roundRect(tblX + 5, tblY + 5, tblW - 10, tblH - 10, 9);
+          ictx.stroke();
+
+          ictx.strokeStyle = "rgba(255, 255, 255, 0.25)";
+          ictx.lineWidth = 1.5;
+          ictx.beginPath();
+          ictx.moveTo(iw * 0.5, tblY + 5);
+          ictx.lineTo(iw * 0.5, tblY + tblH - 5);
+          ictx.stroke();
+
+          // 3. Белая сетка поперёк центра стола
+          const netY = tblY + tblH * 0.5;
+          ictx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+          ictx.lineWidth = 3;
+          ictx.beginPath();
+          ictx.moveTo(tblX - 10, netY);
+          ictx.lineTo(tblX + tblW + 10, netY);
+          ictx.stroke();
+
+          // Стойки сетки по краям
+          ictx.fillStyle = "#f7d57e";
+          ictx.fillRect(tblX - 14, netY - 4, 8, 8);
+          ictx.fillRect(tblX + tblW + 6, netY - 4, 8, 8);
+          ictx.restore();
+
+          // 4. Живой розыгрыш: летящий шарик с дугой, высотой полёта и тенью на столе
+          const rallyT = it * 2.1;
+          const pingPhase = Math.sin(rallyT); // от -1 (верхний край) до +1 (нижний край)
+          const bx = iw * 0.5 + Math.sin(rallyT * 0.5 + 0.6) * (tblW * 0.34);
+          const by = netY + pingPhase * (tblH * 0.42);
+          const heightFactor = Math.abs(Math.cos(rallyT)); // 1 над сеткой, 0 в момент удара/отскока
+          const ballR = 6.5 + heightFactor * 4.5;
+
+          // Тень шарика на столе
+          ictx.fillStyle = `rgba(2, 8, 20, ${0.42 - heightFactor * 0.18})`;
+          ictx.beginPath();
+          ictx.arc(bx + heightFactor * 12, by + heightFactor * 14, 5.5, 0, Math.PI * 2);
+          ictx.fill();
+
+          // Светящийся золотистый ореол вокруг шарика
+          const bGlow = ictx.createRadialGradient(bx, by, 1, bx, by, ballR * 2.6);
+          bGlow.addColorStop(0, "rgba(255, 240, 185, 0.55)");
+          bGlow.addColorStop(1, "rgba(255, 240, 185, 0)");
+          ictx.fillStyle = bGlow;
+          ictx.beginPath();
+          ictx.arc(bx, by, ballR * 2.6, 0, Math.PI * 2);
+          ictx.fill();
+
+          // Сам белый шарик для пинг-понга
+          ictx.fillStyle = "#fffdf7";
+          ictx.beginPath();
+          ictx.arc(bx, by, ballR, 0, Math.PI * 2);
+          ictx.fill();
+
+          // 5. Лёгкие золотые искры
+          bokeh.forEach((b) => {
+            b.y -= b.vy * 0.7;
+            b.phase += 0.03;
+            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
+            const a = 0.08 + 0.18 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+            g.addColorStop(0, `rgba(247, 213, 126, ${a})`);
+            g.addColorStop(1, "rgba(247, 213, 126, 0)");
+            ictx.fillStyle = g;
+            ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
+          });
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
@@ -1953,7 +2069,13 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           cinemaAudio.play().catch(() => {});
         }
       }
-
+      } else if (type === "pingpong") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && pingpongAudio) {
+          pingpongAudio.currentTime = 0;
+          pingpongAudio.play().catch(() => {});
+        }
+      }
       activeRoom.classList.add("zooming-item");
       setTimeout(() => {
         realm.classList.add("active");
@@ -1979,6 +2101,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       if (guitarAudio && !guitarAudio.paused) guitarAudio.pause();
       if (capsAudio && !capsAudio.paused) capsAudio.pause();
       if (cinemaAudio && !cinemaAudio.paused) cinemaAudio.pause();
+      if (pingpongAudio && !pingpongAudio.paused) pingpongAudio.pause();
       if (inLighthouse && isSoundOn && lighthouseAudio && lighthouseAudio.paused) {
         lighthouseAudio.play().catch(() => {});
       }
