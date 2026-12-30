@@ -716,6 +716,7 @@
  <audio id="coffee-audio" src="coffee.mp3" loop preload="auto"></audio>   
  <audio id="guitar-audio" src="guitar.mp3" loop preload="auto"></audio>   
  <audio id="caps-audio" src="caps.mp3" loop preload="auto"></audio>
+ <audio id="cinema-audio" src="cinema.mp3" loop preload="auto"></audio>
    <div id="exterior-view">
     <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
@@ -1232,9 +1233,11 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
     const coffeeAudio = document.getElementById("coffee-audio");
     if (coffeeAudio) coffeeAudio.volume = 0.45;
     const guitarAudio = document.getElementById("guitar-audio");
-if (guitarAudio) guitarAudio.volume = 0.50;
+    if (guitarAudio) guitarAudio.volume = 0.50;
     const capsAudio = document.getElementById("caps-audio");
     if (capsAudio) capsAudio.volume = 0.45;
+    const cinemaAudio = document.getElementById("cinema-audio");
+    if (cinemaAudio) cinemaAudio.volume = 0.45;
     let itemAnimId = null;
     let inItemRealm = false;
  let currentItemType = null;
@@ -1634,102 +1637,71 @@ if (guitarAudio) guitarAudio.volume = 0.50;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
 
-                 } else if (isCinema) {
-          // 1. Глубокий ночной фон кинозала
-          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.45, 20, iw * 0.5, ih * 0.5, ih * 0.9);
-          bg.addColorStop(0, "#12254a");
-          bg.addColorStop(0.55, "#060e22");
-          bg.addColorStop(1, "#02050d");
-          ictx.fillStyle = bg;
+                } else if (isCinema) {
+          // 1. Глубокий бархатно-синий и тёмно-вишнёвый полумрак кинозала
+          const hallBg = ictx.createRadialGradient(iw * 0.5, ih * 0.28, 10, iw * 0.5, ih * 0.5, ih * 0.9);
+          hallBg.addColorStop(0, "#1c284d");
+          hallBg.addColorStop(0.48, "#10122b");
+          hallBg.addColorStop(0.85, "#080714");
+          hallBg.addColorStop(1, "#030308");
+          ictx.fillStyle = hallBg;
           ictx.fillRect(0, 0, iw, ih);
 
-          // 2. Тёплый луч кинопроектора сверху вниз
+          // 2. Широкий тёплый световой поток от экрана кинозала
           ictx.save();
-          const beam = ictx.createLinearGradient(iw * 0.5, 0, iw * 0.5, ih * 0.85);
-          beam.addColorStop(0, "rgba(255, 236, 175, 0.24)");
-          beam.addColorStop(0.5, "rgba(180, 225, 255, 0.08)");
-          beam.addColorStop(1, "rgba(180, 225, 255, 0)");
+          const screenPulse = 0.88 + 0.12 * Math.sin(it * 1.6);
+          const beam = ictx.createLinearGradient(iw * 0.5, ih * 0.04, iw * 0.5, ih * 0.92);
+          beam.addColorStop(0, `rgba(255, 232, 175, ${0.26 * screenPulse})`);
+          beam.addColorStop(0.35, `rgba(165, 215, 255, ${0.12 * screenPulse})`);
+          beam.addColorStop(0.75, "rgba(114, 145, 255, 0.04)");
+          beam.addColorStop(1, "rgba(0, 0, 0, 0)");
           ictx.fillStyle = beam;
           ictx.beginPath();
-          ictx.moveTo(iw * 0.36, 0);
-          ictx.lineTo(iw * 0.64, 0);
-          ictx.lineTo(iw * 0.96, ih * 0.88);
-          ictx.lineTo(iw * 0.04, ih * 0.88);
+          ictx.moveTo(iw * 0.18, 0);
+          ictx.lineTo(iw * 0.82, 0);
+          ictx.lineTo(iw * 1.15, ih * 0.95);
+          ictx.lineTo(-iw * 0.15, ih * 0.95);
           ictx.closePath();
           ictx.fill();
           ictx.restore();
 
-          // 3. Две движущиеся перфорированные киноплёнки по левому и правому краям экрана
-          const stripW = 36;
-          const frameH = 54;
-          const scrollOffset = (it * 28) % frameH;
+          // 3. Мягкие бархатные кулисы по краям зала
+          const leftCurtain = ictx.createLinearGradient(0, 0, iw * 0.18, 0);
+          leftCurtain.addColorStop(0, "rgba(42, 10, 24, 0.72)");
+          leftCurtain.addColorStop(1, "rgba(42, 10, 24, 0)");
+          ictx.fillStyle = leftCurtain;
+          ictx.fillRect(0, 0, iw * 0.18, ih);
 
-          [8, iw - stripW - 8].forEach((sx, sideIdx) => {
-            const dir = sideIdx === 0 ? 1 : -1;
-            const shift = dir === 1 ? scrollOffset : frameH - scrollOffset;
+          const rightCurtain = ictx.createLinearGradient(iw, 0, iw * 0.82, 0);
+          rightCurtain.addColorStop(0, "rgba(42, 10, 24, 0.72)");
+          rightCurtain.addColorStop(1, "rgba(42, 10, 24, 0)");
+          ictx.fillStyle = rightCurtain;
+          ictx.fillRect(iw * 0.82, 0, iw * 0.18, ih);
 
-            ictx.save();
-            // Тёмная основа ленты
-            ictx.fillStyle = "rgba(4, 8, 18, 0.62)";
-            ictx.fillRect(sx, 0, stripW, ih);
-
-            // Золотистые канты ленты
-            ictx.strokeStyle = "rgba(247, 213, 126, 0.25)";
-            ictx.lineWidth = 1;
-            ictx.strokeRect(sx, -2, stripW, ih + 4);
-
-            for (let y = -frameH + shift; y < ih + frameH; y += frameH) {
-              // Окошко кадра
-              ictx.fillStyle = "rgba(114, 232, 245, 0.09)";
-              ictx.fillRect(sx + 8, y + 6, stripW - 16, frameH - 12);
-              ictx.strokeStyle = "rgba(247, 213, 126, 0.22)";
-              ictx.strokeRect(sx + 8, y + 6, stripW - 16, frameH - 12);
-
-              // Перфорация по бокам кадра
-              ictx.fillStyle = "rgba(255, 240, 195, 0.32)";
-              for (let p = 0; p < 3; p++) {
-                const py = y + 10 + p * 14;
-                ictx.fillRect(sx + 2.5, py, 3, 6);
-                ictx.fillRect(sx + stripW - 5.5, py, 3, 6);
-              }
-            }
-            ictx.restore();
-          });
-
-          // 4. Рамка телевизора с индикатором REC в углу
-          const scrW = Math.min(iw * 0.76, 350);
-          const scrH = Math.min(ih * 0.54, 380);
-          const scrX = (iw - scrW) * 0.5;
-          const scrY = (ih - scrH) * 0.50;
-
+          // 4. Мягкие силуэты кресел первого ряда в самом низу экрана
           ictx.save();
-          ictx.strokeStyle = "rgba(247, 213, 126, 0.28)";
-          ictx.lineWidth = 1.5;
-          ictx.beginPath();
-          ictx.roundRect(scrX, scrY, scrW, scrH, 24);
-          ictx.stroke();
-
-          // Мигающий красный огонёк REC в правом верхнем углу экрана
-          const recAlpha = 0.45 + 0.55 * Math.sin(it * 4);
-          ictx.fillStyle = `rgba(255, 85, 85, ${recAlpha})`;
-          ictx.beginPath();
-          ictx.arc(scrX + scrW - 46, scrY + 20, 4, 0, Math.PI * 2);
-          ictx.fill();
-
-          ictx.fillStyle = "rgba(255, 240, 200, 0.55)";
-          ictx.font = "bold 10px monospace";
-          ictx.fillText("REC", scrX + scrW - 36, scrY + 23.5);
+          ictx.fillStyle = "rgba(4, 4, 12, 0.88)";
+          const seats = 5;
+          const seatW = iw / (seats - 0.5);
+          for (let s = 0; s < seats; s++) {
+            const sx = s * seatW - seatW * 0.15;
+            const sy = ih - 34 + (s % 2) * 4;
+            ictx.beginPath();
+            ictx.roundRect(sx, sy, seatW * 0.88, 48, [18, 18, 0, 0]);
+            ictx.fill();
+          }
           ictx.restore();
 
-          // 5. Золотые пылинки в луче проектора
+          // 5. Танцующие в световом потоке золотые пылинки
           bokeh.forEach((b) => {
-            b.y -= b.vy * 0.8;
+            b.y -= b.vy * 0.75;
+            b.x += Math.sin(it * 0.9 + b.phase) * 0.25;
             b.phase += 0.03;
             if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
-            const a = 0.12 + 0.24 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const a = 0.14 + 0.28 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
             const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-            g.addColorStop(0, `rgba(247, 213, 126, ${a})`);
-            g.addColorStop(1, "rgba(247, 213, 126, 0)");
+            g.addColorStop(0, b.warm ? `rgba(255, 232, 165, ${a})` : `rgba(165, 225, 255, ${a * 0.85})`);
+            g.addColorStop(1, "rgba(255, 232, 165, 0)");
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
@@ -1877,6 +1849,13 @@ if (guitarAudio) guitarAudio.volume = 0.50;
        capsAudio.play().catch(() => {});
      }
    }
+         } else if (type === "cinema") {
+     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+     if (isSoundOn && cinemaAudio) {
+       cinemaAudio.currentTime = 0;
+       cinemaAudio.play().catch(() => {});
+     }
+   }
       interior.classList.add("zooming-item");
       setTimeout(() => {
         realm.classList.add("active");
@@ -1896,6 +1875,7 @@ if (guitarAudio) guitarAudio.volume = 0.50;
       if (coffeeAudio && !coffeeAudio.paused) coffeeAudio.pause();
       if (guitarAudio && !guitarAudio.paused) guitarAudio.pause();
       if (capsAudio && !capsAudio.paused) capsAudio.pause();
+      if (cinemaAudio && !cinemaAudio.paused) cinemaAudio.pause();
       if (inLighthouse && isSoundOn && lighthouseAudio && lighthouseAudio.paused) {
         lighthouseAudio.play().catch(() => {});
       }
