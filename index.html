@@ -2502,6 +2502,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       }));
 
       let wHearts = [];
+      let screenSparks = [];
       let wt = 0;
 
       function loop() {
@@ -2535,26 +2536,78 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           wctx.fill();
         });
 
-        const monL = workshopImgToScreen(0.745, 0.495);
-        const monR = workshopImgToScreen(0.835, 0.495);
-        const gamePulseA = 0.65 + 0.35 * Math.sin(wt * 4.4);
-        const gamePulseB = 0.65 + 0.35 * Math.cos(wt * 3.7);
+               // 3. Живая кооперативная игра внутри изогнутого монитора
+        const scrTL = workshopImgToScreen(0.715, 0.445);
+        const scrBR = workshopImgToScreen(0.875, 0.535);
+        const scrW = scrBR.x - scrTL.x;
+        const scrH = scrBR.y - scrTL.y;
+        const midX = scrTL.x + scrW * 0.5;
+        const midY = scrTL.y + scrH * 0.5;
 
-        const gLeft = wctx.createRadialGradient(monL.x, monL.y, 3, monL.x, monL.y, 46);
-        gLeft.addColorStop(0, `rgba(255, 205, 105, ${0.26 * gamePulseA})`);
-        gLeft.addColorStop(1, "rgba(255, 205, 105, 0)");
-        wctx.fillStyle = gLeft;
+        wctx.save();
+        // Мягкий игровой свет экрана в комнату
+        const screenGlow = wctx.createRadialGradient(midX, midY, 5, midX, midY, scrW * 0.95);
+        screenGlow.addColorStop(0, "rgba(155, 225, 255, 0.24)");
+        screenGlow.addColorStop(1, "rgba(155, 225, 255, 0)");
+        wctx.fillStyle = screenGlow;
         wctx.beginPath();
-        wctx.arc(monL.x, monL.y, 46, 0, Math.PI * 2);
+        wctx.arc(midX, midY, scrW * 0.95, 0, Math.PI * 2);
         wctx.fill();
 
-        const gRight = wctx.createRadialGradient(monR.x, monR.y, 3, monR.x, monR.y, 46);
-        gRight.addColorStop(0, `rgba(114, 232, 245, ${0.26 * gamePulseB})`);
-        gRight.addColorStop(1, "rgba(114, 232, 245, 0)");
-        wctx.fillStyle = gRight;
+        // Ограничиваем отрисовку контуром экрана монитора
         wctx.beginPath();
-        wctx.arc(monR.x, monR.y, 46, 0, Math.PI * 2);
+        wctx.roundRect(scrTL.x, scrTL.y, scrW, scrH, 6);
+        wctx.clip();
+
+        // Светящаяся линия split-screen по центру экрана
+        wctx.strokeStyle = "rgba(255, 245, 210, 0.55)";
+        wctx.lineWidth = 1.2;
+        wctx.beginPath();
+        wctx.moveTo(midX, scrTL.y);
+        wctx.lineTo(midX, scrBR.y);
+        wctx.stroke();
+
+        // Персонаж 1 (слева — золотой огонёк прыгает по платформам)
+        const p1x = scrTL.x + scrW * 0.25 + Math.sin(wt * 3.1) * (scrW * 0.14);
+        const p1y = midY + Math.abs(Math.sin(wt * 4.5)) * (-scrH * 0.24) + scrH * 0.12;
+        wctx.fillStyle = "#ffe082";
+        wctx.shadowColor = "#ffbe44";
+        wctx.shadowBlur = 8;
+        wctx.beginPath();
+        wctx.arc(p1x, p1y, 3.2, 0, Math.PI * 2);
         wctx.fill();
+
+        // Персонаж 2 (справа — бирюзовый огонёк бежит навстречу)
+        const p2x = scrTL.x + scrW * 0.75 + Math.cos(wt * 2.8) * (scrW * 0.14);
+        const p2y = midY + Math.abs(Math.cos(wt * 4.2)) * (-scrH * 0.24) + scrH * 0.12;
+        wctx.fillStyle = "#72e8f5";
+        wctx.shadowColor = "#38d9f5";
+        wctx.shadowBlur = 8;
+        wctx.beginPath();
+        wctx.arc(p2x, p2y, 3.2, 0, Math.PI * 2);
+        wctx.fill();
+
+        // Волшебные игровые искры / бонусы внутри экрана
+        if (Math.random() < 0.25) {
+          screenSparks.push({
+            x: scrTL.x + Math.random() * scrW,
+            y: scrTL.y + Math.random() * scrH,
+            vy: -0.35 - Math.random() * 0.35,
+            life: 1,
+            gold: Math.random() > 0.5
+          });
+        }
+        for (let i = screenSparks.length - 1; i >= 0; i--) {
+          const sp = screenSparks[i];
+          sp.y += sp.vy;
+          sp.life -= 0.045;
+          if (sp.life <= 0) { screenSparks.splice(i, 1); continue; }
+          wctx.fillStyle = sp.gold ? `rgba(255, 224, 130, ${sp.life})` : `rgba(114, 232, 245, ${sp.life})`;
+          wctx.beginPath();
+          wctx.arc(sp.x, sp.y, 1.5, 0, Math.PI * 2);
+          wctx.fill();
+        }
+        wctx.restore();
 
         const pcTower = workshopImgToScreen(0.895, 0.615);
         const pcPulse = 0.75 + 0.25 * Math.sin(wt * 2.8);
