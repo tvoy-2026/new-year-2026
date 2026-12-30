@@ -808,13 +808,45 @@
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot" data-nx="0.165" data-ny="0.302" onclick="enterRoomItem('anchorFinale', this)">
+       <div class="hotspot room-spot" data-nx="0.165" data-ny="0.302" onclick="enterRoomItem('anchorFinale', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
       </div>
+
+  <!-- 2-Й ЭТАЖ МАЯКА: КАБИНЕТ И МАСТЕРСКАЯ -->
+  <div id="workshop-view">
+    <img id="workshop-bg-img" src="room_workshop_v1.jpg" class="bg-art" style="object-position: center center !important;" alt="Второй этаж маяка" />
+    <canvas id="workshop-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
+
+    <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
+      <button class="back-outside" onclick="exitWorkshop()">← В гостиную</button>
+    </div>
+
+    <div class="hotspot room-spot workshop-spot" data-nx="0.115" data-ny="0.495" onclick="enterRoomItem('shelf', this)">
+      <div class="hotspot-ring">✦</div>
+    </div>
+
+    <div class="hotspot room-spot workshop-spot" data-nx="0.420" data-ny="0.555" onclick="enterRoomItem('bikes', this)">
+      <div class="hotspot-ring">✦</div>
+    </div>
+
+    <div class="hotspot room-spot workshop-spot" data-nx="0.885" data-ny="0.415" onclick="enterRoomItem('shipArt', this)">
+      <div class="hotspot-ring">✦</div>
+    </div>
+
+    <div class="hotspot room-spot workshop-spot" data-nx="0.820" data-ny="0.525" onclick="enterRoomItem('gaming', this)">
+      <div class="hotspot-ring">✦</div>
+    </div>
+
+    <div class="hotspot room-spot workshop-spot" data-nx="0.355" data-ny="0.335" onclick="enterRoomItem('topFinale', this)">
+      <div class="hotspot-ring">✦</div>
+    </div>
+  </div>
+
   <!-- ПРИБЛИЖЕННЫЙ ПРЕДМЕТ В ГОСТИНОЙ -->
   <div id="item-realm">
+
     <canvas id="item-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
     <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
       <button class="back-outside" onclick="exitRoomItem()">← В гостиную</button>
@@ -1841,68 +1873,91 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         `;
           } else if (type === "cinema") {
         return buildSwipeDeckHTML("cinemaDeck");
-      } else if (type === "anchorFinale") {
+      } else if (type === "shelf") {
+        return buildSwipeDeckHTML("shelfDeck");
+      } else if (type === "bikes") {
+        return buildSwipeDeckHTML("bikesDeck");
+      } else if (type === "shipArt") {
+        return buildSwipeDeckHTML("shipArtDeck");
+      } else if (type === "gaming") {
+        return buildSwipeDeckHTML("gamingDeck");
+      } else if (type === "topFinale") {
         return `<span class="modal-tag">31.12.2026 → 01.01.2027</span><h3 class="modal-title">${WORLD_DATA.finale.title}</h3><p style="font-size:14.5px; color:#e2eeff; margin-bottom:14px;">${WORLD_DATA.finale.text}</p><div style="padding:14px; border-radius:14px; background:rgba(247,213,126,0.12); border:1px dashed var(--gold); color:#ffe9a8; font-size:13.5px;">${WORLD_DATA.finale.voucher}</div><button class="gold-btn" onclick="celebrateOutside()">✦ Зажечь салют над маяком</button>`;
       }
       return "";
     }
 
-    function enterRoomItem(type, el) {
+        function enterRoomItem(type, el) {
+      if (type === "anchorFinale") {
+        enterWorkshop(el);
+        return;
+      }
       inItemRealm = true;
-      currentItemType = type
-      const interior = document.getElementById("interior-view");
+      currentItemType = type;
+      const activeRoom = inWorkshop ? document.getElementById("workshop-view") : document.getElementById("interior-view");
       const realm = document.getElementById("item-realm");
       const body = document.getElementById("item-stage-body");
+      const backBtn = realm.querySelector(".back-outside");
+      if (backBtn) backBtn.textContent = inWorkshop ? "← На 2-й этаж" : "← В гостиную";
 
       // Направляем зум камеры точно в центр нажатого предмета
       if (el && el.dataset.nx && el.dataset.ny) {
-        const pos = roomImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny));
-        interior.style.transformOrigin = `${pos.x}px ${pos.y}px`;
+        const pos = inWorkshop
+          ? workshopImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny))
+          : roomImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny));
+        activeRoom.style.transformOrigin = `${pos.x}px ${pos.y}px`;
       } else {
-        interior.style.transformOrigin = "50% 50%";
+        activeRoom.style.transformOrigin = "50% 50%";
       }
 
       body.innerHTML = buildRoomItemHTML(type);
       realm.classList.toggle("theme-wedding", type === "wedding");
 
-   // Переключаем музыку для свадебной рамки, кофе и гитары
-   if (type === "wedding") {
-     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
-     if (isSoundOn && weddingAudio) {
-       weddingAudio.currentTime = 0;
-       weddingAudio.play().catch(() => {});
-     }
-   } else if (type === "coffee") {
-     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
-     if (isSoundOn && coffeeAudio) {
-       coffeeAudio.currentTime = 0;
-       coffeeAudio.play().catch(() => {});
-     }
-   } else if (type === "guitar") {
-     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
-     if (isSoundOn && guitarAudio) {
-       guitarAudio.currentTime = 0;
-       guitarAudio.play().catch(() => {});
-     }
-   } else if (type === "caps") {
-     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
-     if (isSoundOn && capsAudio) {
-       capsAudio.currentTime = 0;
-       capsAudio.play().catch(() => {});
-     }
-         } else if (type === "cinema") {
-     if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
-     if (isSoundOn && cinemaAudio) {
-       cinemaAudio.currentTime = 0;
-       cinemaAudio.play().catch(() => {});
-     }
-   }
-      interior.classList.add("zooming-item");
+      // Переключаем музыку для свадебной рамки, кофе, гитары, крышечек и кино
+      if (type === "wedding") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && weddingAudio) {
+          weddingAudio.currentTime = 0;
+          weddingAudio.play().catch(() => {});
+        }
+      } else if (type === "coffee") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && coffeeAudio) {
+          coffeeAudio.currentTime = 0;
+          coffeeAudio.play().catch(() => {});
+        }
+      } else if (type === "guitar") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && guitarAudio) {
+          guitarAudio.currentTime = 0;
+          guitarAudio.play().catch(() => {});
+        }
+      } else if (type === "caps") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && capsAudio) {
+          capsAudio.currentTime = 0;
+          capsAudio.play().catch(() => {});
+        }
+      } else if (type === "cinema") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && cinemaAudio) {
+          cinemaAudio.currentTime = 0;
+          cinemaAudio.play().catch(() => {});
+        }
+      }
+
+      activeRoom.classList.add("zooming-item");
       setTimeout(() => {
         realm.classList.add("active");
-          startItemBackdropFX(type);
+        startItemBackdropFX(type);
         if (type === "wedding") startModalTimer();
-                     if (type === "wedding" || type === "coffee" || type === "guitar" || type === "caps" || type === "cinema") initSwipeCarousel();
+        if (
+          type === "wedding" || type === "coffee" || type === "guitar" ||
+          type === "caps" || type === "cinema" || type === "shelf" ||
+          type === "bikes" || type === "shipArt" || type === "gaming"
+        ) {
+          initSwipeCarousel();
+        }
       }, 420);
     }
 
@@ -1923,6 +1978,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
 
       document.getElementById("item-realm").classList.remove("active");
       document.getElementById("interior-view").classList.remove("zooming-item");
+      document.getElementById("workshop-view").classList.remove("zooming-item");
     }
 
     function enterLighthouse() {
@@ -2464,10 +2520,11 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
    el.classList.add("plucked");
    playGuitarNote(freq);
  }
-    function celebrateOutside() {
+      function celebrateOutside() {
       if (inItemRealm) exitRoomItem();
       closeModal();
       setTimeout(() => {
+        if (inWorkshop) exitWorkshop();
         exitLighthouse();
         setTimeout(() => launchFireworks(), 650);
       }, 250);
