@@ -864,6 +864,25 @@
     </div>
   </div>
 
+  <!-- 3-Й ЭТАЖ: ВЕРШИНА МАЯКА (ФОНАРНЫЙ ЗАЛ) -->
+  <div id="lantern-view">
+    <img id="lantern-bg-img" src="room_lantern_v1.jpg" class="bg-art" style="object-position: center center !important;" alt="Вершина маяка" />
+    <canvas id="lantern-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
+
+    <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
+      <button class="back-outside" onclick="exitLantern()">← На 2-й этаж</button>
+    </div>
+
+    <!-- 1. На подарках под ёлочкой справа внизу -->
+    <div class="hotspot room-spot lantern-spot" data-nx="0.805" data-ny="0.845" onclick="enterRoomItem('gift', this)">
+      <div class="hotspot-ring">✦</div>
+    </div>
+
+    <!-- 2. На салютах за окном -->
+    <div class="hotspot room-spot lantern-spot" data-nx="0.775" data-ny="0.485" onclick="enterRoomItem('topFinale', this)">
+      <div class="hotspot-ring">✦</div>
+    </div>
+  </div>
   <!-- ПРИБЛИЖЕННЫЙ ПРЕДМЕТ В ГОСТИНОЙ -->
   <div id="item-realm">
 
@@ -1430,26 +1449,28 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const ictx = c.getContext("2d");
       const iw = (c.width = window.innerWidth);
       const ih = (c.height = window.innerHeight);
-      const legoLighthouseBricks = (() => {
+           const legoLighthouseBricks = (() => {
         const bricks = [];
-        // 13 рядов снизу вверх: основание башни, корпус, смотровая площадка, фонарь и купол
         const rows = [
-          { w: 6, h: 16, col: "gold" },
-          { w: 6, h: 16, col: "cream" },
-          { w: 5, h: 16, col: "gold" },
-          { w: 5, h: 16, col: "cream" },
-          { w: 4, h: 16, col: "gold" },
-          { w: 4, h: 16, col: "cream" },
-          { w: 4, h: 16, col: "gold" },
-          { w: 3, h: 16, col: "cream" },
-          { w: 3, h: 16, col: "gold" },
-          { w: 5, h: 12, col: "cyan" }, // балкончик
-          { w: 3, h: 20, col: "lantern" }, // стеклянный фонарь
-          { w: 4, h: 12, col: "gold" }, // карниз купола
-          { w: 2, h: 14, col: "gold" }  // верхушка купола
+          { w: 7, h: 11, col: "base" },
+          { w: 6, h: 12, col: "gold" },
+          { w: 6, h: 12, col: "cream" },
+          { w: 5, h: 12, col: "gold" },
+          { w: 5, h: 12, col: "cream", win: 2 },
+          { w: 5, h: 12, col: "gold" },
+          { w: 4, h: 12, col: "cream" },
+          { w: 4, h: 12, col: "gold", win: 1 },
+          { w: 4, h: 12, col: "cream" },
+          { w: 3, h: 12, col: "gold" },
+          { w: 3, h: 12, col: "cream" },
+          { w: 5, h: 8,  col: "cyan" },
+          { w: 3, h: 18, col: "lantern" },
+          { w: 4, h: 8,  col: "gold" },
+          { w: 2, h: 10, col: "gold" },
+          { w: 1, h: 11, col: "spire" }
         ];
-        const unitW = 24;
-        let curY = 118;
+        const unitW = 19;
+        let curY = 124;
         let idx = 0;
         rows.forEach((row) => {
           const totalW = row.w * unitW;
@@ -1458,9 +1479,10 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             bricks.push({
               tx: startX + c * unitW,
               ty: curY - row.h,
-              w: unitW - 2,
-              h: row.h - 2,
-              col: row.col,
+              w: unitW - 1.6,
+              h: row.h - 1.6,
+              col: row.win === c ? "lantern" : row.col,
+              isSpire: row.col === "spire",
               order: idx++
             });
           }
@@ -2394,29 +2416,35 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       return "";
     }
 
-        function enterRoomItem(type, el) {
+          function enterRoomItem(type, el) {
       if (type === "anchorFinale") {
         enterWorkshop(el);
         return;
       }
       inItemRealm = true;
       currentItemType = type;
-      const activeRoom = inWorkshop ? document.getElementById("workshop-view") : document.getElementById("interior-view");
+      const activeRoom = inLantern
+        ? document.getElementById("lantern-view")
+        : inWorkshop
+          ? document.getElementById("workshop-view")
+          : document.getElementById("interior-view");
       const realm = document.getElementById("item-realm");
       const body = document.getElementById("item-stage-body");
       const backBtn = realm.querySelector(".back-outside");
-     if (backBtn) backBtn.textContent = inWorkshop ? "← На 2-й этаж" : "← На 1-й этаж";
+      if (backBtn) {
+        backBtn.textContent = inLantern ? "← На вершину" : inWorkshop ? "← На 2-й этаж" : "← На 1-й этаж";
+      }
 
-      // Направляем зум камеры точно в центр нажатого предмета
       if (el && el.dataset.nx && el.dataset.ny) {
-        const pos = inWorkshop
-          ? workshopImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny))
-          : roomImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny));
+        const pos = inLantern
+          ? lanternImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny))
+          : inWorkshop
+            ? workshopImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny))
+            : roomImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny));
         activeRoom.style.transformOrigin = `${pos.x}px ${pos.y}px`;
       } else {
         activeRoom.style.transformOrigin = "50% 50%";
       }
-
       body.innerHTML = buildRoomItemHTML(type);
       realm.classList.toggle("theme-wedding", type === "wedding");
 
@@ -2513,6 +2541,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       document.getElementById("item-realm").classList.remove("active");
       document.getElementById("interior-view").classList.remove("zooming-item");
       document.getElementById("workshop-view").classList.remove("zooming-item");
+      document.getElementById("lantern-view").classList.remove("zooming-item");
     }
 
     function enterLighthouse() {
@@ -3331,6 +3360,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       if (inItemRealm) exitRoomItem();
       closeModal();
       setTimeout(() => {
+        if (inLantern) exitLantern();
         if (inWorkshop) exitWorkshop();
         exitLighthouse();
         setTimeout(() => launchFireworks(), 650);
