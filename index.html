@@ -2278,7 +2278,6 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           gamingAudio.currentTime = 0;
           gamingAudio.play().catch(() => {});
         }
-      }
       } else if (type === "shelf") {
         if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
         if (isSoundOn && shelfAudio) {
