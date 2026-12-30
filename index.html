@@ -2430,7 +2430,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
-                 } else if (isFinale) {
+                  } else if (isFinale) {
           bokeh.forEach((b) => {
             b.y -= b.vy * 0.75;
             b.phase += 0.03;
@@ -2441,7 +2441,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             g.addColorStop(1, "rgba(247, 213, 126, 0)");
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
-          }
+          });
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
@@ -2542,8 +2542,10 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
         return buildSwipeDeckHTML("bikesDeck");
       } else if (type === "shipArt") {
         return buildSwipeDeckHTML("shipArtDeck");
-      } else if (type === "gaming") {
+          } else if (type === "gaming") {
         return buildSwipeDeckHTML("gamingDeck");
+      } else if (type === "gift") {
+        return `<div style="text-align:center; padding:8px 4px;"><h3 class="modal-title" style="font-size:clamp(22px, 5.8vw, 28px); line-height:1.22; margin-bottom:16px;">Если бы я могла подарить тебе весь мир...</h3><p style="font-size:15px; color:#e6f0ff; line-height:1.65; margin-bottom:18px;">Выбирать подарки в путешествии оказалось задачей со звёздочкой, но мы всё равно нашли способ порадовать друг друга. Уже совсем скоро мы отправимся на поиски твоей новой идеальной рубашки — маленькой вещи с большой историей, которая навсегда сохранит тепло нашего времени на острове.</p><p style="font-family:var(--serif); font-size:16.5px; color:var(--gold); line-height:1.5; text-shadow:0 2px 14px rgba(247,213,126,0.35);">А вообще, любимый, если бы я могла — я бы подарила тебе целый мир!</p></div>`;
       } else if (type === "topFinale") {
         return `<div style="text-align:center; padding:8px 4px;"><h3 class="modal-title" style="font-size:clamp(22px, 5.8vw, 28px); line-height:1.22; margin-bottom:16px;">${WORLD_DATA.finale.title}</h3><p style="font-size:15px; color:#e6f0ff; line-height:1.65; margin-bottom:18px;">${WORLD_DATA.finale.text}</p><button class="gold-btn" onclick="celebrateOutside()">✦ Зажечь салют над маяком</button></div>`;
       } else if (type === "pingpong") {
@@ -3540,6 +3542,9 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         }, 5200);
       }, 350);
     }
+    let audioCtx = null, isSoundOn = true, audioUnlocked = false;
+    const oceanAudio = document.getElementById("ocean-audio");
+    if (oceanAudio) oceanAudio.volume = 0.55;
 
     function unlockAudio() {
       if (!audioCtx) {
