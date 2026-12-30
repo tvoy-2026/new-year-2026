@@ -736,6 +736,7 @@
  <audio id="cinema-audio" src="cinema.mp3" loop preload="auto"></audio>
 <audio id="pingpong-audio" src="pingpong.mp3" loop preload="auto"></audio>
 <audio id="gaming-audio" src="gaming.mp3" loop preload="auto"></audio>
+<audio id="shelf-audio" src="shelf.mp3" loop preload="auto"></audio>
    <div id="exterior-view">
     <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
@@ -1027,11 +1028,25 @@
           }
         ]
       },
-      shelfDeck: {
-        intro: "На этих полках собрались наши любимые мелочи, сделанные своими руками, и маленькие символы нашего уюта.",
+           shelfDeck: {
+        intro: "От первой бисеринки и крестика до сложнейших конструкций по схемам — собрала здесь всё, что ты создал своими руками в этом году.",
         slides: [
-          { num: "Lego и деревянный маяк", desc: "Книжный магазин, лесной домик A-frame, цветущая орхидея и наш собственный маяк — деталь за деталью вместе" },
-          { num: "Руки в замочек и тёплая луна", desc: "Напоминание о том, как крепко мы держимся друг за друга под любым небом" }
+          {
+            num: "1 картина из бисера",
+            desc: "Тысячи крошечных сияющих бусин, выложенных с ювелирной точностью — работа, в которой чувствуется твоё спокойствие и характер"
+          },
+          {
+            num: "1 картина, вышитая крестиком",
+            desc: "Стежок за стежком, нитка за ниткой — невероятно тёплая ручная работа, от которой в доме становится ещё уютнее"
+          },
+          {
+            num: "2 собранных конструктора",
+            desc: "Сотни крошечных деталей, которые под твоими руками превратились в настоящие архитектурные шедевры на наших полках"
+          },
+          {
+            num: "2 новых набора в запасе",
+            desc: "Тысячи будущих деталей уже ждут своего часа — чтобы шаг за шагом превратиться в новые истории на наших полках"
+          }
         ]
       },
       bikesDeck: {
@@ -1347,6 +1362,8 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
     if (pingpongAudio) pingpongAudio.volume = 0.45;
     const gamingAudio = document.getElementById("gaming-audio");
     if (gamingAudio) gamingAudio.volume = 0.45;
+    const shelfAudio = document.getElementById("shelf-audio");
+    if (shelfAudio) shelfAudio.volume = 0.45;
     let itemAnimId = null;
     let inItemRealm = false;
  let currentItemType = null;
@@ -1374,11 +1391,28 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isCinema = itemType === "cinema";
       const isPingPong = itemType === "pingpong";   
       const isGaming = itemType === "gaming";
+      const isShelf = itemType === "shelf";
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
       const iw = (c.width = window.innerWidth);
       const ih = (c.height = window.innerHeight);
+                const craftPieces = Array.from({ length: 34 }, (_, i) => {
+        const kind = i % 3; // 0 = бисеринка, 1 = крестик вышивки, 2 = кубик конструктора
+        const colors = ["#f7d57e", "#72e8f5", "#ff9ebb", "#9be89d", "#ffd18c", "#c6b5ff"];
+        return {
+          kind,
+          x: Math.random() * iw,
+          y: Math.random() * ih,
+          size: kind === 0 ? 4.5 + (i % 3) * 1.5 : 10 + (i % 4) * 3,
+          vy: 0.22 + (i % 5) * 0.06,
+          vx: (Math.random() - 0.5) * 0.2,
+          rot: Math.random() * Math.PI * 2,
+          rotSpeed: (Math.random() - 0.5) * 0.015,
+          phase: Math.random() * Math.PI * 2,
+          color: colors[i % colors.length]
+        };
+      });
         const colStep = 22;
       const colCount = Math.ceil(iw / colStep);
       const matrixChars = ["0", "1", "✦", "◈", "▲", "●", "◆", "2", "6", "7"];
@@ -1977,6 +2011,94 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             }
           });
           ictx.restore();
+                  } else if (isShelf) {
+          // 1. Тёплый тёмно-индиговый и медово-древесный фон вечерней мастерской
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.42, 20, iw * 0.5, ih * 0.5, ih * 0.88);
+          bg.addColorStop(0, "#1d294a");
+          bg.addColorStop(0.55, "#0d1329");
+          bg.addColorStop(1, "#050712");
+          ictx.fillStyle = bg;
+          ictx.fillRect(0, 0, iw, ih);
+
+          // 2. Переливающиеся бисеринки, золотые крестики вышивки и детальки конструктора
+          craftPieces.forEach((cp) => {
+            cp.y -= cp.vy;
+            cp.x += cp.vx + Math.sin(it * 1.2 + cp.phase) * 0.2;
+            cp.rot += cp.rotSpeed;
+            cp.phase += 0.03;
+
+            if (cp.y < -30) {
+              cp.y = ih + 30;
+              cp.x = Math.random() * iw;
+            }
+            if (cp.x < -30) cp.x = iw + 30;
+            if (cp.x > iw + 30) cp.x = -30;
+
+            const shimmer = 0.28 + 0.52 * Math.pow(0.5 + 0.5 * Math.sin(cp.phase), 2);
+            ictx.save();
+            ictx.translate(cp.x, cp.y);
+            ictx.rotate(cp.rot);
+            ictx.globalAlpha = shimmer;
+
+            if (cp.kind === 0) {
+              // Сияющая стеклянная бисеринка с отверстием и бликом
+              ictx.fillStyle = cp.color;
+              ictx.beginPath();
+              ictx.arc(0, 0, cp.size, 0, Math.PI * 2);
+              ictx.fill();
+
+              ictx.fillStyle = "rgba(8, 12, 26, 0.7)";
+              ictx.beginPath();
+              ictx.arc(0, 0, cp.size * 0.32, 0, Math.PI * 2);
+              ictx.fill();
+
+              ictx.fillStyle = "rgba(255, 255, 255, 0.75)";
+              ictx.beginPath();
+              ictx.arc(-cp.size * 0.35, -cp.size * 0.35, cp.size * 0.25, 0, Math.PI * 2);
+              ictx.fill();
+            } else if (cp.kind === 1) {
+              // Аккуратный стежок вышивки крестиком (✕)
+              const s = cp.size * 0.65;
+              ictx.strokeStyle = cp.color;
+              ictx.lineWidth = 2.4;
+              ictx.lineCap = "round";
+              ictx.beginPath();
+              ictx.moveTo(-s, -s);
+              ictx.lineTo(s, s);
+              ictx.moveTo(s, -s);
+              ictx.lineTo(-s, s);
+              ictx.stroke();
+            } else {
+              // Деталька-кубик конструктора со штырьками сверху
+              const w = cp.size * 1.45;
+              const h = cp.size * 0.95;
+              ictx.strokeStyle = cp.color;
+              ictx.lineWidth = 1.5;
+              ictx.beginPath();
+              ictx.roundRect(-w * 0.5, -h * 0.5, w, h, 3);
+              ictx.stroke();
+
+              // Два верхних пина кубика
+              ictx.fillStyle = cp.color;
+              ictx.fillRect(-w * 0.32, -h * 0.5 - 3, w * 0.22, 3);
+              ictx.fillRect(w * 0.10, -h * 0.5 - 3, w * 0.22, 3);
+            }
+
+            ictx.restore();
+          });
+
+          // 3. Мягкие золотые искры
+          bokeh.forEach((b) => {
+            b.y -= b.vy * 0.75;
+            b.phase += 0.03;
+            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
+            const a = 0.08 + 0.18 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+            g.addColorStop(0, `rgba(247, 213, 126, ${a})`);
+            g.addColorStop(1, "rgba(247, 213, 126, 0)");
+            ictx.fillStyle = g;
+            ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
+          });
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
@@ -2157,6 +2279,13 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           gamingAudio.play().catch(() => {});
         }
       }
+      } else if (type === "shelf") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && shelfAudio) {
+          shelfAudio.currentTime = 0;
+          shelfAudio.play().catch(() => {});
+        }
+      }
 
       activeRoom.classList.add("zooming-item");
       setTimeout(() => {
@@ -2186,6 +2315,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       if (cinemaAudio && !cinemaAudio.paused) cinemaAudio.pause();
       if (pingpongAudio && !pingpongAudio.paused) pingpongAudio.pause();
       if (gamingAudio && !gamingAudio.paused) gamingAudio.pause();
+      if (shelfAudio && !shelfAudio.paused) shelfAudio.pause();
       if (inLighthouse && isSoundOn && lighthouseAudio && lighthouseAudio.paused) {
         lighthouseAudio.play().catch(() => {});
       }
