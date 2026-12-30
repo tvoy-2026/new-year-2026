@@ -2070,12 +2070,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           }
           ictx.restore();
 
-          // 2. Волшебная сборка маяка по кирпичикам Lego в центре экрана
+          // 2. Изящная неспешная сборка маяка по кирпичикам Lego в центре экрана
           const totalBricks = legoLighthouseBricks.length;
-          const cycleDur = 14.0; // 9.5 сек сборка, 3 сек сияние маяка, 1.5 сек плавное растворение
+          const cycleDur = 19.0;
           const tCycle = it % cycleDur;
-          const buildProg = Math.min(totalBricks, (tCycle / 9.2) * totalBricks);
-          const fadeGlobal = tCycle > 12.4 ? Math.max(0, 1 - (tCycle - 12.4) / 1.6) : 1;
+          const buildProg = Math.min(totalBricks, (tCycle / 13.5) * totalBricks);
+          const fadeGlobal = tCycle > 17.4 ? Math.max(0, 1 - (tCycle - 17.4) / 1.6) : 1;
 
           const baseX = iw * 0.5;
           const baseY = ih * 0.54;
