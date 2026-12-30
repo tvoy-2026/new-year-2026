@@ -1379,20 +1379,17 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const ictx = c.getContext("2d");
       const iw = (c.width = window.innerWidth);
       const ih = (c.height = window.innerHeight);
-   const padSymbols = Array.from({ length: 18 }, (_, i) => {
-        const glyphs = ["△", "○", "×", "□", "✦"];
-        return {
-          x: Math.random() * iw,
-          y: Math.random() * ih,
-          glyph: glyphs[i % glyphs.length],
-          size: 14 + (i % 4) * 5,
-          vy: 0.25 + (i % 5) * 0.08,
-          rot: Math.random() * Math.PI * 2,
-          rotSpeed: (Math.random() - 0.5) * 0.015,
-          phase: Math.random() * Math.PI * 2,
-          gold: i % 2 === 0
-        };
-      });
+        const colStep = 22;
+      const colCount = Math.ceil(iw / colStep);
+      const matrixChars = ["0", "1", "✦", "◈", "▲", "●", "◆", "2", "6", "7"];
+      const matrixStreams = Array.from({ length: colCount }, (_, i) => ({
+        x: i * colStep + colStep * 0.5,
+        y: Math.random() * ih,
+        speed: 1.4 + Math.random() * 2.4,
+        len: 8 + Math.floor(Math.random() * 10),
+        gold: i % 3 !== 0,
+        seed: Math.floor(Math.random() * 100)
+      }));
            const floatingCaps = Array.from({ length: 26 }, (_, i) => {
         const styles = [
           { bg: "#c85a32", rim: "#f7d57e", mark: "★" },
@@ -1930,92 +1927,57 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
-                 } else if (isGaming) {
-          // 1. Глубокий ночной фон комнаты с синей LED-подсветкой ПК снизу
-          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.92, 15, iw * 0.5, ih * 0.45, ih * 0.92);
-          bg.addColorStop(0, "#1554a8");
-          bg.addColorStop(0.42, "#071a3b");
-          bg.addColorStop(1, "#020612");
+                } else if (isGaming) {
+          // 1. Глубокий ночной полночный фон с мягким синим LED-свечением ПК снизу
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.90, 20, iw * 0.5, ih * 0.45, ih * 0.92);
+          bg.addColorStop(0, "#103b7a");
+          bg.addColorStop(0.45, "#051229");
+          bg.addColorStop(1, "#02050d");
           ictx.fillStyle = bg;
           ictx.fillRect(0, 0, iw, ih);
 
-          // 2. Тёплое золотое и бирюзовое свечение двух игроков (split-screen аура)
-          const leftAura = ictx.createRadialGradient(iw * 0.22, ih * 0.38, 10, iw * 0.22, ih * 0.38, iw * 0.52);
-          leftAura.addColorStop(0, "rgba(255, 195, 90, 0.22)");
-          leftAura.addColorStop(1, "rgba(255, 195, 90, 0)");
-          ictx.fillStyle = leftAura;
-          ictx.fillRect(0, 0, iw, ih);
+          // 2. Тёплый цифровой дождь в стиле «Матрицы» из золотых и бирюзовых капель
+          ictx.save();
+          ictx.textAlign = "center";
+          ictx.textBaseline = "middle";
+          const charStep = 18;
 
-          const rightAura = ictx.createRadialGradient(iw * 0.78, ih * 0.42, 10, iw * 0.78, ih * 0.42, iw * 0.52);
-          rightAura.addColorStop(0, "rgba(114, 232, 245, 0.22)");
-          rightAura.addColorStop(1, "rgba(114, 232, 245, 0)");
-          ictx.fillStyle = rightAura;
-          ictx.fillRect(0, 0, iw, ih);
-
-          // 3. Парящие символы геймпада (△ ○ × □)
-          padSymbols.forEach((ps) => {
-            ps.y -= ps.vy;
-            ps.rot += ps.rotSpeed;
-            ps.phase += 0.03;
-            if (ps.y < -30) {
-              ps.y = ih + 30;
-              ps.x = Math.random() * iw;
+          matrixStreams.forEach((st) => {
+            st.y += st.speed;
+            if (st.y - st.len * charStep > ih + 20) {
+              st.y = -20;
+              st.speed = 1.4 + Math.random() * 2.4;
             }
-            const alpha = 0.14 + 0.24 * Math.pow(0.5 + 0.5 * Math.sin(ps.phase), 2);
-            ictx.save();
-            ictx.translate(ps.x, ps.y);
-            ictx.rotate(ps.rot);
-            ictx.font = `bold ${ps.size}px sans-serif`;
-            ictx.textAlign = "center";
-            ictx.textBaseline = "middle";
-            ictx.strokeStyle = ps.gold
-              ? `rgba(247, 213, 126, ${alpha})`
-              : `rgba(114, 232, 245, ${alpha})`;
-            ictx.lineWidth = 1.4;
-            ictx.strokeText(ps.glyph, 0, 0);
-            ictx.restore();
-          });
 
-          // 4. Две танцующие магические искры-орбиты (золотая и бирюзовая — как два героя It Takes Two)
-          const cx = iw * 0.5;
-          const cy = ih * 0.48;
-          const rx = Math.min(iw * 0.36, 145);
-          const ry = Math.min(ih * 0.26, 190);
+            for (let k = 0; k < st.len; k++) {
+              const cy = st.y - k * charStep;
+              if (cy < -20 || cy > ih + 20) continue;
 
-          for (let p = 0; p < 2; p++) {
-            const isGold = p === 0;
-            const baseAng = it * 1.15 + (isGold ? 0 : Math.PI);
-            for (let tail = 0; tail < 14; tail++) {
-              const ang = baseAng - tail * 0.07;
-              const ox = cx + Math.cos(ang) * rx;
-              const oy = cy + Math.sin(ang * 2) * (ry * 0.55);
-              const tAlpha = (1 - tail / 14) * 0.55;
-              const tRad = (1 - tail / 14) * 5.5 + 1.5;
+              const fade = 1 - k / st.len;
+              const isHead = k === 0;
+              const charIdx = (st.seed + k + Math.floor(it * 5)) % matrixChars.length;
+              const ch = matrixChars[charIdx];
 
-              const og = ictx.createRadialGradient(ox, oy, 0, ox, oy, tRad * 2.4);
-              og.addColorStop(0, isGold ? `rgba(255, 224, 140, ${tAlpha})` : `rgba(114, 232, 245, ${tAlpha})`);
-              og.addColorStop(1, "rgba(114, 232, 245, 0)");
-              ictx.fillStyle = og;
-              ictx.beginPath();
-              ictx.arc(ox, oy, tRad * 2.4, 0, Math.PI * 2);
-              ictx.fill();
+              if (isHead) {
+                // Яркая светящаяся голова капли
+                ictx.fillStyle = st.gold ? "rgba(255, 248, 215, 0.92)" : "rgba(210, 250, 255, 0.92)";
+                ictx.shadowColor = st.gold ? "#f7d57e" : "#72e8f5";
+                ictx.shadowBlur = 10;
+                ictx.font = "bold 13px monospace";
+              } else {
+                // Плавный шлейф капли
+                const alpha = Math.pow(fade, 1.5) * 0.48;
+                ictx.fillStyle = st.gold
+                  ? `rgba(247, 213, 126, ${alpha})`
+                  : `rgba(114, 232, 245, ${alpha})`;
+                ictx.shadowBlur = 0;
+                ictx.font = "12px monospace";
+              }
+              ictx.fillText(ch, st.x, cy);
             }
-          }
-
-          // 5. Мягкие световые пылинки
-          bokeh.forEach((b, idx) => {
-            b.y -= b.vy * 0.85;
-            b.phase += 0.03;
-            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
-            const a = 0.12 + 0.24 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
-            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-            g.addColorStop(0, idx % 2 === 0 ? `rgba(247, 213, 126, ${a})` : `rgba(114, 232, 245, ${a})`);
-            g.addColorStop(1, "rgba(114, 232, 245, 0)");
-            ictx.fillStyle = g;
-            ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
+          ictx.restore();
         } else {
-
           bokeh.forEach((b) => {
             b.y -= b.vy;
             b.phase += 0.03;
