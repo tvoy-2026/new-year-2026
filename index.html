@@ -1215,12 +1215,11 @@
         { num: "150+", label: "Новых немецких слов в активе" },
         { num: "∞", label: "Вечеров с хорошей музыкой" }
       ],
-      finale: {
-        title: "Frohes Neues Jahr 2027!",
-        text: "Пусть в 2027 году будет меньше поводов для тревоги, больше крутой музыки, ясного синего неба над головой и наших общих открытий. С Новым годом, любимый!",
-        voucher: "✦ Официальный новогодний ордер: предъявитель сего документа получает новую идеальную рубашку/футболку и праздничный вечер в ней за счёт жены!"
+          finale: {
+        title: "С Новым 2027 годом, любимый!",
+        text: "Спасибо тебе за каждый день нашего 2026-го — за твою надёжность, смелость, заботу и за то, что рядом с тобой любой край света становится родным домом. Пусть в 2027 году у нас будет ещё больше поводов для смеха, крутых путешествий, ясного неба над головой, сотни счастливых вечеров вдвоём и спокойной уверенности: пока мы держимся за руки — нам всё по плечу. Я тебя очень люблю!",
+        voucher: "✦ Сертификат от любящей жены: новая классная рубашка на память о нашем острове — уже в ближайшие дни! А вообще, любимый, если бы я могла — я бы подарила тебе целый мир!"
       }
-    };
 
      let inLighthouse = false;
     let roomAnimId = null;
@@ -1445,6 +1444,9 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isShelf = itemType === "shelf";
       const isBikes = itemType === "bikes";
       const isGift = itemType === "gift";
+      const isFinale = itemType === "topFinale";
+      let modalFireworks = [];
+      let nextModalFw = 0.2;
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -2359,6 +2361,64 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
               ictx.stroke();
             }
           });
+                  } else if (isFinale) {
+          // 1. Новогоднее ночное небо над океаном
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.35, 20, iw * 0.5, ih * 0.5, ih * 0.9);
+          bg.addColorStop(0, "#142a57");
+          bg.addColorStop(0.55, "#061129");
+          bg.addColorStop(1, "#02050d");
+          ictx.fillStyle = bg;
+          ictx.fillRect(0, 0, iw, ih);
+
+          // 2. Праздничные залпы салюта в глубине неба за карточкой
+          if (it >= nextModalFw) {
+            const cx = iw * (0.18 + Math.random() * 0.64);
+            const cy = ih * (0.14 + Math.random() * 0.32);
+            const isGold = Math.random() > 0.35;
+            for (let p = 0; p < 44; p++) {
+              const ang = (Math.PI * 2 * p) / 44;
+              const spd = 1.1 + Math.random() * 2.8;
+              modalFireworks.push({
+                x: cx,
+                y: cy,
+                vx: Math.cos(ang) * spd,
+                vy: Math.sin(ang) * spd,
+                life: 1,
+                gold: isGold
+              });
+            }
+            nextModalFw = it + 1.3 + Math.random() * 1.1;
+          }
+
+          for (let i = modalFireworks.length - 1; i >= 0; i--) {
+            const f = modalFireworks[i];
+            f.x += f.vx;
+            f.y += f.vy;
+            f.vy += 0.022;
+            f.life -= 0.015;
+            if (f.life <= 0) { modalFireworks.splice(i, 1); continue; }
+
+            ictx.fillStyle = f.gold
+              ? `rgba(247, 213, 126, ${f.life * 0.85})`
+              : `rgba(114, 232, 245, ${f.life * 0.85})`;
+            ictx.beginPath();
+            ictx.arc(f.x, f.y, 2.0, 0, Math.PI * 2);
+            ictx.fill();
+          }
+
+          // 3. Парящие золотые новогодние искры
+          bokeh.forEach((b) => {
+            b.y -= b.vy * 0.8;
+            b.phase += 0.03;
+            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
+            const a = 0.14 + 0.28 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+            g.addColorStop(0, `rgba(247, 213, 126, ${a})`);
+            g.addColorStop(1, "rgba(247, 213, 126, 0)");
+            ictx.fillStyle = g;
+            ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
+          });
+
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
