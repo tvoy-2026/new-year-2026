@@ -737,6 +737,7 @@
 <audio id="pingpong-audio" src="pingpong.mp3" loop preload="auto"></audio>
 <audio id="gaming-audio" src="gaming.mp3" loop preload="auto"></audio>
 <audio id="shelf-audio" src="shelf.mp3" loop preload="auto"></audio>
+<audio id="bikes-audio" src="bikes.mp3" loop preload="auto"></audio>
    <div id="exterior-view">
     <canvas id="bg-gl-canvas" class="bg-art"></canvas>
     <canvas id="fx-canvas"></canvas>
@@ -820,7 +821,7 @@
     <canvas id="workshop-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
 
     <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
-      <button class="back-outside" onclick="exitWorkshop()">← В гостиную</button>
+      <button class="back-outside" onclick="exitWorkshop()">← На 1-й этаж</button>
    <button class="back-outside" onclick="enterRoomItem('topFinale', this)">На вершину маяка ↑</button>
     </div>
 
@@ -850,7 +851,7 @@
 
     <canvas id="item-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; pointer-events:none;"></canvas>
     <div style="position:relative; z-index:2; display:flex; justify-content:space-between; align-items:center;">
-      <button class="back-outside" onclick="exitRoomItem()">← В гостиную</button>
+      <button class="back-outside" onclick="exitRoomItem()">← На 1-й этаж</button>
     </div>
     <div class="item-realm-scroll">
       <div class="item-stage-card" id="item-stage-body"></div>
@@ -1049,10 +1050,21 @@
           }
         ]
       },
-      bikesDeck: {
-        intro: "Чёрный велосипед с чёрным шлемом и голубой с белым — наш любимый летний транспорт 2026 года.",
+         bikesDeck: {
+        intro: "Наши велопрогулки в этом году стали отдельной историей о том, как ты бережёшь меня, страхуешь на каждом повороте и остаёшься моим главным защитником.",
         slides: [
-          { num: "~500 км вдвоём", desc: "Летние вечера, ветер навстречу и десятки новых маршрутов, которые мы открыли вместе" }
+          {
+            num: "1 новый белый шлем",
+            desc: "Тот самый, который ты настоял купить ради моей безопасности — теперь я точно знаю, что моя голова под твоей надёжной защитой"
+          },
+          {
+            num: "3 падения и 1 визит в травмпункт",
+            desc: "Не самый гладкий асфальт, зато стопроцентная уверенность: что бы ни случилось на дороге, ты всегда рядом и поможешь мне"
+          },
+          {
+            num: "1 замена резины",
+            desc: "Когда у меня возникла проблема с колесом, ты сразу взял всё в свои руки и позаботился, чтобы мой велосипед снова был на ходу"
+          }
         ]
       },
       shipArtDeck: {
@@ -1364,6 +1376,8 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
     if (gamingAudio) gamingAudio.volume = 0.45;
     const shelfAudio = document.getElementById("shelf-audio");
     if (shelfAudio) shelfAudio.volume = 0.45;
+    const bikesAudio = document.getElementById("bikes-audio");
+    if (bikesAudio) bikesAudio.volume = 0.45;
     let itemAnimId = null;
     let inItemRealm = false;
  let currentItemType = null;
@@ -1392,6 +1406,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isPingPong = itemType === "pingpong";   
       const isGaming = itemType === "gaming";
       const isShelf = itemType === "shelf";
+      const isBikes = itemType === "bikes";
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -2099,6 +2114,90 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ictx.fill();
           });
+                  } else if (isBikes) {
+          // 1. Ночное звёздное небо над велодорожкой
+          const skyBg = ictx.createLinearGradient(0, 0, 0, ih);
+          skyBg.addColorStop(0, "#040d21");
+          skyBg.addColorStop(0.45, "#0a1d3d");
+          skyBg.addColorStop(0.55, "#08142b");
+          skyBg.addColorStop(1, "#030712");
+          ictx.fillStyle = skyBg;
+          ictx.fillRect(0, 0, iw, ih);
+
+          // Звёзды в верхней части неба
+          stars.slice(0, 45).forEach((s, idx) => {
+            const sx = (s.x / (W || iw)) * iw;
+            const sy = (s.y / (H || ih)) * ih * 0.95;
+            const a = 0.25 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(it * 2.2 + idx), 2);
+            ictx.fillStyle = idx % 3 === 0 ? `rgba(247, 213, 126, ${a})` : `rgba(215, 244, 255, ${a})`;
+            ictx.beginPath();
+            ictx.arc(sx, sy, s.r, 0, Math.PI * 2);
+            ictx.fill();
+          });
+
+          // 2. Уходящая в перспективу ночная велодорожка
+          const horizonY = ih * 0.46;
+          const roadGrad = ictx.createLinearGradient(0, horizonY, 0, ih);
+          roadGrad.addColorStop(0, "#0b172e");
+          roadGrad.addColorStop(1, "#050a14");
+          ictx.fillStyle = roadGrad;
+          ictx.beginPath();
+          ictx.moveTo(iw * 0.44, horizonY);
+          ictx.lineTo(iw * 0.56, horizonY);
+          ictx.lineTo(iw * 1.18, ih);
+          ictx.lineTo(-iw * 0.18, ih);
+          ictx.closePath();
+          ictx.fill();
+
+          // Тёплый конус света велосипедного фонаря
+          const swayX = Math.sin(it * 1.3) * 14;
+          const beam = ictx.createRadialGradient(iw * 0.5 + swayX, ih * 0.88, 10, iw * 0.5 + swayX, ih * 0.58, ih * 0.48);
+          beam.addColorStop(0, "rgba(255, 236, 175, 0.28)");
+          beam.addColorStop(0.55, "rgba(247, 213, 126, 0.09)");
+          beam.addColorStop(1, "rgba(247, 213, 126, 0)");
+          ictx.fillStyle = beam;
+          ictx.beginPath();
+          ictx.moveTo(iw * 0.42 + swayX, ih * 0.95);
+          ictx.lineTo(iw * 0.58 + swayX, ih * 0.95);
+          ictx.lineTo(iw * 0.85 + swayX, horizonY);
+          ictx.lineTo(iw * 0.15 + swayX, horizonY);
+          ictx.closePath();
+          ictx.fill();
+
+          // Бегущие навстречу пунктиры разметки и боковые огни дорожки
+          ictx.save();
+          const dashCount = 7;
+          const speed = (it * 0.65) % 1;
+          for (let d = 0; d < dashCount; d++) {
+            const p = (d + speed) / dashCount;
+            const easeP = Math.pow(p, 2.1);
+            const y1 = horizonY + easeP * (ih - horizonY);
+            const y2 = horizonY + Math.pow(Math.min(1, p + 0.055), 2.1) * (ih - horizonY);
+            const w = 1.5 + easeP * 4.5;
+
+            ictx.strokeStyle = `rgba(247, 213, 126, ${0.15 + easeP * 0.55})`;
+            ictx.lineWidth = w;
+            ictx.lineCap = "round";
+            ictx.beginPath();
+            ictx.moveTo(iw * 0.5 + swayX * (1 - easeP) * 0.4, y1);
+            ictx.lineTo(iw * 0.5 + swayX * (1 - easeP) * 0.4, y2);
+            ictx.stroke();
+          }
+          ictx.restore();
+
+          // 3. Парящие лесные светлячки по бокам от дорожки
+          bokeh.forEach((b, idx) => {
+            b.y -= b.vy * 0.6;
+            b.x += Math.sin(it * 1.5 + b.phase) * 0.45;
+            b.phase += 0.04;
+            if (b.y < horizonY - 20) { b.y = ih + 20; b.x = Math.random() * iw; }
+            const a = 0.14 + 0.34 * Math.pow(0.5 + 0.5 * Math.sin(b.phase), 2);
+            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 1.1);
+            g.addColorStop(0, idx % 2 === 0 ? `rgba(247, 213, 126, ${a})` : `rgba(145, 245, 195, ${a})`);
+            g.addColorStop(1, "rgba(247, 213, 126, 0)");
+            ictx.fillStyle = g;
+            ictx.beginPath(); ictx.arc(b.x, b.y, b.r * 1.1, 0, Math.PI * 2); ictx.fill();
+          });
         } else {
           bokeh.forEach((b) => {
             b.y -= b.vy;
@@ -2220,7 +2319,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const realm = document.getElementById("item-realm");
       const body = document.getElementById("item-stage-body");
       const backBtn = realm.querySelector(".back-outside");
-      if (backBtn) backBtn.textContent = inWorkshop ? "← На 2-й этаж" : "← В гостиную";
+     if (backBtn) backBtn.textContent = inWorkshop ? "← На 2-й этаж" : "← На 1-й этаж";
 
       // Направляем зум камеры точно в центр нажатого предмета
       if (el && el.dataset.nx && el.dataset.ny) {
@@ -2285,7 +2384,13 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           shelfAudio.play().catch(() => {});
         }
       }
-
+      } else if (type === "bikes") {
+        if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
+        if (isSoundOn && bikesAudio) {
+          bikesAudio.currentTime = 0;
+          bikesAudio.play().catch(() => {});
+        }
+      }
       activeRoom.classList.add("zooming-item");
       setTimeout(() => {
         realm.classList.add("active");
@@ -2315,6 +2420,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       if (pingpongAudio && !pingpongAudio.paused) pingpongAudio.pause();
       if (gamingAudio && !gamingAudio.paused) gamingAudio.pause();
       if (shelfAudio && !shelfAudio.paused) shelfAudio.pause();
+      if (bikesAudio && !bikesAudio.paused) bikesAudio.pause();
       if (inLighthouse && isSoundOn && lighthouseAudio && lighthouseAudio.paused) {
         lighthouseAudio.play().catch(() => {});
       }
