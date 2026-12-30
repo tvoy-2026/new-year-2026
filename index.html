@@ -3529,7 +3529,7 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
       document.getElementById("interior-view").classList.remove("active", "zooming-item");
 
       if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
-      if (isSoundOn && oceanAudio) oceanAudio.play().catch(() => {});
+      if (oceanAudio && !oceanAudio.paused) oceanAudio.pause();
 
       closeModal();
 
@@ -3537,12 +3537,10 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         launchFireworks();
         setTimeout(() => {
           ext.classList.remove("fireworks-mode");
+          if (isSoundOn && oceanAudio) oceanAudio.play().catch(() => {});
         }, 5200);
       }, 350);
     }
-    let audioCtx = null, isSoundOn = true, audioUnlocked = false;
-    const oceanAudio = document.getElementById("ocean-audio");
-    if (oceanAudio) oceanAudio.volume = 0.55;
 
     function unlockAudio() {
       if (!audioCtx) {
@@ -3736,10 +3734,72 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
     window.addEventListener("resize", initFx);
     
     initFx();
+    function playFireworkBurstSound(isFinaleBang = false) {
+      unlockAudio();
+      if (!audioCtx || !isSoundOn) return;
+      const now = audioCtx.currentTime;
 
-    function launchFireworks() {
+      // 1. Глухой объёмный хлопок залпа в ночном небе
+      const osc = audioCtx.createOscillator();
+      const boomGain = audioCtx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(isFinaleBang ? 120 : 145, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.42);
+      boomGain.gain.setValueAtTime(isFinaleBang ? 0.34 : 0.24, now);
+      boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+      osc.connect(boomGain);
+      boomGain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.5);
+
+      // 2. Рассыпающийся треск и шипение золотых искр салюта
+      const dur = isFinaleBang ? 1.45 : 1.05;
+      const bufSize = Math.floor(audioCtx.sampleRate * dur);
+      const buf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        const env = Math.pow(1 - i / bufSize, 1.7);
+        const crackle = Math.random() > 0.965 ? 2.4 : 0.55;
+        data[i] = (Math.random() * 2 - 1) * env * crackle;
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buf;
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(1400, now);
+      filter.Q.value = 0.9;
+
+      const sparkGain = audioCtx.createGain();
+      sparkGain.gain.setValueAtTime(isFinaleBang ? 0.28 : 0.20, now);
+      sparkGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+      noise.connect(filter);
+      filter.connect(sparkGain);
+      sparkGain.connect(audioCtx.destination);
+      noise.start(now);
+
+      // 3. Волшебный перелив новогодних колокольчиков на первом и финальном залпах
+      if (isFinaleBang) {
+        [1046.5, 1318.5, 1567.98, 2093.0].forEach((freq, idx) => {
+          const chime = audioCtx.createOscillator();
+          const cGain = audioCtx.createGain();
+          chime.type = "sine";
+          chime.frequency.setValueAtTime(freq, now + idx * 0.08);
+          cGain.gain.setValueAtTime(0.065, now + idx * 0.08);
+          cGain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 1.3);
+          chime.connect(cGain);
+          cGain.connect(audioCtx.destination);
+          chime.start(now + idx * 0.08);
+          chime.stop(now + idx * 0.08 + 1.35);
+        });
+      }
+    }
+       function launchFireworks() {
       for (let b = 0; b < 6; b++) {
         setTimeout(() => {
+          playFireworkBurstSound(b === 0 || b === 5);
           const cx = W * (0.2 + Math.random() * 0.6);
           const cy = H * (0.14 + Math.random() * 0.25);
           for (let i = 0; i < 65; i++) {
