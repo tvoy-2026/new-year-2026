@@ -3611,7 +3611,9 @@ const card = document.querySelector("#item-realm.active .item-stage-card") || do
         }, 8600);
       }, 350);
     }
-
+    let audioCtx = null, isSoundOn = true, audioUnlocked = false;
+    const oceanAudio = document.getElementById("ocean-audio");
+    if (oceanAudio) oceanAudio.volume = 0.55;
     function unlockAudio() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
