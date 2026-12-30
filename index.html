@@ -2140,13 +2140,14 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           pingpongAudio.currentTime = 0;
           pingpongAudio.play().catch(() => {});
         }
-         } else if (type === "gaming") {
+      } else if (type === "gaming") {
         if (lighthouseAudio && !lighthouseAudio.paused) lighthouseAudio.pause();
         if (isSoundOn && gamingAudio) {
           gamingAudio.currentTime = 0;
           gamingAudio.play().catch(() => {});
         }
       }
+
       activeRoom.classList.add("zooming-item");
       setTimeout(() => {
         realm.classList.add("active");
@@ -2160,6 +2161,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           initSwipeCarousel();
         }
       }, 420);
+    }
 
     function exitRoomItem() {
       inItemRealm = false;
