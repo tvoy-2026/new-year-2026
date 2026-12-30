@@ -1444,6 +1444,7 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       const isGaming = itemType === "gaming";
       const isShelf = itemType === "shelf";
       const isBikes = itemType === "bikes";
+      const isGift = itemType === "gift";
       const c = document.getElementById("item-fx-canvas");
       if (!c) return;
       const ictx = c.getContext("2d");
@@ -2303,6 +2304,60 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
             g.addColorStop(1, "rgba(247, 213, 126, 0)");
             ictx.fillStyle = g;
             ictx.beginPath(); ictx.arc(b.x, b.y, b.r * 1.1, 0, Math.PI * 2); ictx.fill();
+          });
+               } else if (isGift) {
+          // 1. Тёплый изумрудно-сапфировый и золотой вечерний фон у новогодней ёлки
+          const bg = ictx.createRadialGradient(iw * 0.5, ih * 0.44, 15, iw * 0.5, ih * 0.5, ih * 0.88);
+          bg.addColorStop(0, "#2b2210");
+          bg.addColorStop(0.48, "#0f1e2e");
+          bg.addColorStop(1, "#040812");
+          ictx.fillStyle = bg;
+          ictx.fillRect(0, 0, iw, ih);
+
+          // 2. Тонкий золотой переплёт подарочной ленты на фоне
+          ictx.save();
+          const ribGradV = ictx.createLinearGradient(0, 0, 0, ih);
+          ribGradV.addColorStop(0, "rgba(247, 213, 126, 0.04)");
+          ribGradV.addColorStop(0.5, "rgba(247, 213, 126, 0.16)");
+          ribGradV.addColorStop(1, "rgba(247, 213, 126, 0.04)");
+          ictx.fillStyle = ribGradV;
+          ictx.fillRect(iw * 0.5 - 16, 0, 32, ih);
+
+          const ribGradH = ictx.createLinearGradient(0, 0, iw, 0);
+          ribGradH.addColorStop(0, "rgba(247, 213, 126, 0.04)");
+          ribGradH.addColorStop(0.5, "rgba(247, 213, 126, 0.16)");
+          ribGradH.addColorStop(1, "rgba(247, 213, 126, 0.04)");
+          ictx.fillStyle = ribGradH;
+          ictx.fillRect(0, ih * 0.48 - 16, iw, 32);
+          ictx.restore();
+
+          // 3. Искры бенгальских огней и мерцающие ёлочные звёздочки
+          bokeh.forEach((b, idx) => {
+            b.y -= b.vy * 0.7;
+            b.x += Math.sin(it * 1.8 + b.phase) * 0.4;
+            b.phase += 0.045;
+            if (b.y < -20) { b.y = ih + 20; b.x = Math.random() * iw; }
+
+            const spark = Math.pow(0.5 + 0.5 * Math.sin(b.phase * 1.6), 2);
+            const a = 0.16 + 0.44 * spark;
+            const g = ictx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * 1.2);
+            g.addColorStop(0, idx % 3 === 0 ? `rgba(255, 245, 195, ${a})` : idx % 3 === 1 ? `rgba(247, 213, 126, ${a})` : `rgba(114, 232, 245, ${a * 0.85})`);
+            g.addColorStop(1, "rgba(247, 213, 126, 0)");
+            ictx.fillStyle = g;
+            ictx.beginPath();
+            ictx.arc(b.x, b.y, b.r * 1.2, 0, Math.PI * 2);
+            ictx.fill();
+
+            // Лучики-звёздочки на самых ярких искрах бенгальского огня
+            if (spark > 0.72) {
+              ictx.strokeStyle = `rgba(255, 244, 190, ${a * 0.75})`;
+              ictx.lineWidth = 1;
+              const len = 5 + spark * 6;
+              ictx.beginPath();
+              ictx.moveTo(b.x - len, b.y); ictx.lineTo(b.x + len, b.y);
+              ictx.moveTo(b.x, b.y - len); ictx.lineTo(b.x, b.y + len);
+              ictx.stroke();
+            }
           });
         } else {
           bokeh.forEach((b) => {
