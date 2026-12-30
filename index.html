@@ -790,7 +790,12 @@
       <button class="back-outside" onclick="exitLighthouse()">← Назад к маяку</button>
     </div>
 
-     <div class="hotspot room-spot" data-nx="0.688" data-ny="0.674" onclick="enterRoomItem('wedding', this)">
+    <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
+      <button class="back-outside" onclick="exitLighthouse()">← Назад к маяку</button>
+      <button class="back-outside" style="color:var(--gold); border-color:var(--border-gold);" onclick="enterWorkshop()">На 2-й этаж ↑</button>
+    </div>
+
+    <div class="hotspot room-spot" data-nx="0.688" data-ny="0.674" onclick="enterRoomItem('wedding', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
@@ -802,7 +807,7 @@
       <div class="hotspot-ring">✦</div>
     </div>
 
-        <div class="hotspot room-spot" data-nx="0.262" data-ny="0.518" onclick="enterRoomItem('guitar', this)">
+    <div class="hotspot room-spot" data-nx="0.262" data-ny="0.518" onclick="enterRoomItem('guitar', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
@@ -810,38 +815,35 @@
       <div class="hotspot-ring">✦</div>
     </div>
 
-       <div class="hotspot room-spot" data-nx="0.165" data-ny="0.302" onclick="enterRoomItem('anchorFinale', this)">
-      <div class="hotspot-ring">✦</div>
-    </div>
-
-      </div>
+  </div>
 
   <!-- 2-Й ЭТАЖ МАЯКА: КАБИНЕТ И МАСТЕРСКАЯ -->
   <div id="workshop-view">
     <img id="workshop-bg-img" src="room_workshop_v1.jpg" class="bg-art" style="object-position: center center !important;" alt="Второй этаж маяка" />
     <canvas id="workshop-fx-canvas" style="position:absolute; inset:0; width:100%; height:100%; z-index:1; pointer-events:none;"></canvas>
 
+    <div style="position:relative; z-index:20; padding: max(20px, env(safe-area-inset-top)) 18px 0; display:flex; justify-content:space-between; align-items:center;">
+      <button class="back-outside" onclick="exitWorkshop()">← В гостиную</button>
+      <button class="back-outside" style="color:var(--gold); border-color:var(--border-gold);" onclick="enterRoomItem('topFinale', this)">На вершину маяка ↑</button>
+    </div>
+
+    <!-- 1. На конструкторе Lego на полке -->
     <div class="hotspot room-spot workshop-spot" data-nx="0.115" data-ny="0.575" onclick="enterRoomItem('shelf', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
+    <!-- 2. На двух велосипедах под иллюминатором -->
     <div class="hotspot room-spot workshop-spot" data-nx="0.415" data-ny="0.560" onclick="enterRoomItem('bikes', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
+    <!-- 3. На мониторе компьютера -->
     <div class="hotspot room-spot workshop-spot" data-nx="0.790" data-ny="0.515" onclick="enterRoomItem('gaming', this)">
       <div class="hotspot-ring">✦</div>
     </div>
 
-    <div class="hotspot room-spot workshop-spot" data-nx="0.905" data-ny="0.565" onclick="enterRoomItem('pingpong', this)">
-      <div class="hotspot-ring">✦</div>
-    </div>
-
-    <div class="hotspot room-spot workshop-spot" data-nx="0.335" data-ny="0.460" onclick="exitWorkshop()">
-      <div class="hotspot-ring">✦</div>
-    </div>
-
-    <div class="hotspot room-spot workshop-spot" data-nx="0.365" data-ny="0.310" onclick="enterRoomItem('topFinale', this)">
+    <!-- 4. На теннисных ракетках с мячиком на правом краю стола -->
+    <div class="hotspot room-spot workshop-spot" data-nx="0.895" data-ny="0.495" onclick="enterRoomItem('pingpong', this)">
       <div class="hotspot-ring">✦</div>
     </div>
   </div>
@@ -1834,15 +1836,11 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
           ictx.roundRect(tblX + 6, tblY + 12, tblW, tblH, 14);
           ictx.fill();
 
-          // Матовая синяя поверхность стола
+          // Матовая изумрудно-зелёная поверхность стола
           const tblGrad = ictx.createLinearGradient(tblX, tblY, tblX + tblW, tblY + tblH);
-          tblGrad.addColorStop(0, "#144b8a");
-          tblGrad.addColorStop(0.5, "#0e3769");
-          tblGrad.addColorStop(1, "#0a274d");
-          ictx.fillStyle = tblGrad;
-          ictx.beginPath();
-          ictx.roundRect(tblX, tblY, tblW, tblH, 12);
-          ictx.fill();
+          tblGrad.addColorStop(0, "#186b4a");
+          tblGrad.addColorStop(0.5, "#114d35");
+          tblGrad.addColorStop(1, "#0b3323");
 
           // Белая разметка по периметру и центральная линия
           ictx.save();
@@ -2281,9 +2279,12 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
       if (el && el.dataset.nx && el.dataset.ny) {
         const pos = roomImgToScreen(parseFloat(el.dataset.nx), parseFloat(el.dataset.ny));
         interior.style.transformOrigin = `${pos.x}px ${pos.y}px`;
+      } else {
+        interior.style.transformOrigin = "20% 35%";
       }
       interior.classList.add("zooming-item");
       setTimeout(() => {
+        interior.classList.remove("active");
         document.getElementById("workshop-view").classList.add("active");
         startWorkshopAnimation();
       }, 420);
@@ -2292,8 +2293,10 @@ const rImg = document.getElementById("room-bg-img"); if (rImg) rImg.onload = upd
     function exitWorkshop() {
       inWorkshop = false;
       cancelAnimationFrame(workshopAnimId);
+      const interior = document.getElementById("interior-view");
+      interior.classList.add("active");
       document.getElementById("workshop-view").classList.remove("active");
-      document.getElementById("interior-view").classList.remove("zooming-item");
+      setTimeout(() => interior.classList.remove("zooming-item"), 80);
     }
 
     function buildSwipeDeckHTML(deckKey) {
